@@ -351,25 +351,43 @@ const lastOutput = (page) => page.evaluate(() => document.querySelector('.termin
         assert.ok(await page.locator('#room3d').isVisible());
         assert.ok(await page.locator('#room-open').isVisible());
         await page.waitForFunction(() => document.getElementById('starfield').classList.contains('in-sky'));
-        const distance = await page.evaluate(() => {
+        const initial = await page.evaluate(() => {
+            const bounds = (id) => {
+                const { x, y, width, height } = document.getElementById(id).getBoundingClientRect();
+                return [x, y, width, height];
+            };
+            document.getElementById('terminal-expand').addEventListener('click', () => {
+                window.terminalAnchor = bounds('terminal-fullscreen-panel');
+            }, { once: true });
             const monitor = window.roomDebug.spot('monitor');
             const books = window.roomDebug.spot('books');
-            return Math.hypot(monitor.x - books.x, monitor.y - books.y);
+            return { glass: bounds('monitor-glass'), distance: Math.hypot(monitor.x - books.x, monitor.y - books.y) };
         });
         await Promise.all([
             page.tap('#terminal-expand'),
             page.waitForFunction((before) => {
                 const panel = document.getElementById('terminal-fullscreen-panel');
                 const opacity = Number(getComputedStyle(panel).opacity);
-                const width = panel.getBoundingClientRect().width;
+                const height = panel.getBoundingClientRect().height;
                 const monitor = window.roomDebug.spot('monitor');
                 const books = window.roomDebug.spot('books');
-                return opacity > 0 && opacity < 1 && width > innerWidth * 0.5 && width < innerWidth &&
-                    Math.hypot(monitor.x - books.x, monitor.y - books.y) > before + 20;
-            }, distance, { timeout: 8000 })
+                return opacity > 0 && opacity < 1 && height > before.glass[3] + 40 &&
+                    Math.hypot(monitor.x - books.x, monitor.y - books.y) > before.distance + 20;
+            }, initial, { timeout: 8000 })
         ]);
+        const anchor = await page.evaluate(() => window.terminalAnchor);
+        assert.ok(anchor.every((value, i) => Math.abs(value - initial.glass[i]) < 1), 'the overlay starts on the monitor glass');
         await page.waitForFunction(() => getComputedStyle(document.getElementById('terminal-fullscreen-panel')).opacity === '1');
         assert.deepEqual(await page.locator('#terminal-fullscreen-panel').boundingBox(), { x: 0, y: 0, width: 390, height: 844 });
+        await Promise.all([
+            page.tap('#terminal-return'),
+            page.waitForFunction(() => {
+                const panel = document.getElementById('terminal-fullscreen-panel');
+                const opacity = Number(getComputedStyle(panel).opacity);
+                return opacity > 0 && opacity < 1 && panel.getBoundingClientRect().height < innerHeight - 40;
+            }, null, { timeout: 8000 })
+        ]);
+        await page.waitForFunction(() => !document.getElementById('terminal-fullscreen').open && window.roomDebug.looking);
         assert.deepEqual(page.errors, []);
         await page.context().close();
     });
