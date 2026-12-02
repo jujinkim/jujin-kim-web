@@ -1,10 +1,10 @@
-import { room3d } from './room3d.js?v=20261202.5';
-import { CONTACT_EMAIL } from '../constants.js?v=20261202.5';
-import { toggleSwarm, toggleSound, swarmGeneration, resetSwarm, swarmPulse } from './animations.js?v=20261202.5';
-import { navigateToSection, sectionIds, activeSection } from './navigation.js?v=20261202.5';
-import { setLamp, roomPulse } from './room-life.js?v=20261202.5';
-import { PHASES, currentDaylight, kstClock, kstToday, phaseTime, setSkyTime, sunEvents } from './daylight.js?v=20261202.5';
-import { setTheme } from './theme.js?v=20261202.5';
+import { room3d } from './room3d.js?v=20261202.6';
+import { CONTACT_EMAIL } from '../constants.js?v=20261202.6';
+import { toggleSwarm, toggleSound, swarmGeneration, resetSwarm, swarmPulse } from './animations.js?v=20261202.6';
+import { navigateToSection, sectionIds, activeSection } from './navigation.js?v=20261202.6';
+import { setLamp, roomPulse } from './room-life.js?v=20261202.6';
+import { PHASES, currentDaylight, kstClock, kstToday, phaseTime, setSkyTime, sunEvents } from './daylight.js?v=20261202.6';
+import { setTheme } from './theme.js?v=20261202.6';
 
 let currentInput = '';
 let commandHistory = [];

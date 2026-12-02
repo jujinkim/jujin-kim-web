@@ -313,7 +313,7 @@ html[data-room-look]:not([data-terminal-fullscreen]) body {
     visibility: hidden;
     transition: opacity 0.4s, visibility 0.4s;
 }
-html[data-room-look]:not([data-terminal-fullscreen]) #room-hint {
+html[data-room-look]:not([data-terminal-fullscreen], [data-terminal-motion]) #room-hint {
     opacity: 1;
     visibility: visible;
 }
@@ -689,7 +689,7 @@ html[data-room3d='loading'][data-entrance] #monitor-shell {
             justify-content: flex-start;
         }
     }
-    html[data-room3d='on']:not([data-entrance], [data-room-look], [data-terminal-fullscreen]) #room-open {
+    html[data-room3d='on']:not([data-entrance], [data-room-look], [data-terminal-fullscreen], [data-terminal-motion]) #room-open {
         display: block;
     }
     @media (orientation: portrait) {
@@ -745,7 +745,7 @@ html[data-room3d='loading'][data-entrance] #monitor-shell {
     cursor: zoom-in;
     touch-action: manipulation;
 }
-html[data-room3d='on']:not([data-entrance], [data-room-focus], [data-terminal-fullscreen]) #terminal-expand:not([hidden]) {
+html[data-room3d='on']:not([data-entrance], [data-room-focus], [data-terminal-fullscreen], [data-terminal-motion]) #terminal-expand:not([hidden]) {
     display: grid;
 }
 #terminal-expand > span {
@@ -778,20 +778,32 @@ html[data-room-look] #terminal-expand:not(:focus-visible) > span {
     border: 0;
     background: transparent;
     color: var(--terminal-fg);
-    container: monitor / inline-size;
 }
 #terminal-fullscreen::backdrop {
     background: transparent;
+}
+#terminal-fullscreen::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--terminal-bg);
+    opacity: var(--terminal-layer, 1);
+    pointer-events: none;
 }
 html[data-terminal-fullscreen] #monitor-glass {
     visibility: hidden;
 }
 #terminal-fullscreen-panel {
+    position: relative;
     display: grid;
-    grid-template-rows: minmax(0, 1fr) auto;
+    grid-template-rows: minmax(0, 1fr) calc(44px * var(--terminal-layout, 1));
     height: 100%;
-    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    padding: calc(env(safe-area-inset-top) * var(--terminal-layout, 1))
+        calc(env(safe-area-inset-right) * var(--terminal-layout, 1))
+        calc(env(safe-area-inset-bottom) * var(--terminal-layout, 1))
+        calc(env(safe-area-inset-left) * var(--terminal-layout, 1));
     background: var(--terminal-bg);
+    container: monitor / inline-size;
     transform-origin: 0 0;
 }
 #terminal-fullscreen-screen {
@@ -802,11 +814,13 @@ html[data-terminal-fullscreen] #monitor-glass {
 #terminal-return {
     display: grid;
     place-items: center;
-    min-height: 44px;
-    padding: 6px 12px;
+    min-height: 0;
+    padding: 0 12px;
     border-top: 1px solid var(--terminal-border);
     color: var(--terminal-highlight);
     font-size: 13px;
+    opacity: var(--terminal-layer, 1);
+    overflow: hidden;
     text-decoration: underline;
     touch-action: manipulation;
 }

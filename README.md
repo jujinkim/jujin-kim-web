@@ -71,7 +71,7 @@ git diff --check
 
 The bezel uses a solid green body with nested outlines, corner seams, dark vents, and a separate dark control strip around an unpainted center. The stand, round adjustment knobs, rocker, and LED share the same three-color palette, with no simulated bevels or material shading. The room and case geometry use CSS. At viewport sizes of at least 1000×600, mouse movement shifts and tilts the monitor and moves the room in layers. Reduced-motion settings and sustained slow frames restore the straight-on view. Existing profile/title assets and screen effects remain. Compact layouts hide the room and retain thin CSS bezels. Web 1.0 and print hide the room, decorative frame, and stand. No settings or public JavaScript interfaces were added.
 
-Local entrypoints, module imports, fonts, and favicons use `v=20261202.5`. Bump the release key together for runtime releases.
+Local entrypoints, module imports, fonts, and favicons use `v=20261202.6`. Bump the release key together for runtime releases.
 
 ## Author
 
@@ -94,4 +94,4 @@ The terminal screen's background (`#starfield`) is a particle swarm drawn with h
 
 On compatible phones, tablets and desktops, the room around the monitor is a three.js scene (`js/modules/room3d.js`). The terminal stays ordinary DOM placed exactly on the model's screen. Press the room, tap `[ room ]` on a compact screen, or type `room` to step back. Drag to look around, then pinch or scroll to zoom. Press the monitor or Escape to return. The CSS layout takes over when WebGL2 is unavailable, software rendering is detected, or frames run too slowly. `?room3d=off` forces the CSS layout.
 
-On compact screens, the monitor keeps its 4:3 screen in the room. Press it to move closer while the terminal expands from the monitor glass and fades in. `Back to the room` at the bottom shrinks the terminal into the glass as the camera pulls back. The terminal keeps your place.
+On compact screens, the monitor keeps its 4:3 screen in the room. Press it to move closer, then the terminal expands from the monitor glass. `Back to the room` at the bottom shrinks the terminal into the glass before the camera pulls back. The display stays on and the terminal keeps your place.

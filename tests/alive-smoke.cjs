@@ -351,43 +351,59 @@ const lastOutput = (page) => page.evaluate(() => document.querySelector('.termin
         assert.ok(await page.locator('#room3d').isVisible());
         assert.ok(await page.locator('#room-open').isVisible());
         await page.waitForFunction(() => document.getElementById('starfield').classList.contains('in-sky'));
-        const initial = await page.evaluate(() => {
-            const bounds = (id) => {
-                const { x, y, width, height } = document.getElementById(id).getBoundingClientRect();
+        await page.evaluate(() => {
+            const glass = document.getElementById('monitor-glass');
+            const dialog = document.getElementById('terminal-fullscreen');
+            const panel = document.getElementById('terminal-fullscreen-panel');
+            const bounds = (element) => {
+                const { x, y, width, height } = element.getBoundingClientRect();
                 return [x, y, width, height];
             };
-            document.getElementById('terminal-expand').addEventListener('click', () => {
-                window.terminalAnchor = bounds('terminal-fullscreen-panel');
-            }, { once: true });
-            const monitor = window.roomDebug.spot('monitor');
-            const books = window.roomDebug.spot('books');
-            return { glass: bounds('monitor-glass'), distance: Math.hypot(monitor.x - books.x, monitor.y - books.y) };
+            window.monitorSpan = () => {
+                const monitor = window.roomDebug.spot('monitor');
+                const books = window.roomDebug.spot('books');
+                return Math.hypot(monitor.x - books.x, monitor.y - books.y);
+            };
+            const observer = new MutationObserver(() => {
+                if (!dialog.open) return;
+                window.terminalAnchor = { glass: bounds(glass), panel: bounds(panel), span: window.monitorSpan() };
+                observer.disconnect();
+            });
+            observer.observe(dialog, { attributes: true, attributeFilter: ['open'] });
         });
         await Promise.all([
             page.tap('#terminal-expand'),
-            page.waitForFunction((before) => {
-                const panel = document.getElementById('terminal-fullscreen-panel');
-                const opacity = Number(getComputedStyle(panel).opacity);
-                const height = panel.getBoundingClientRect().height;
-                const monitor = window.roomDebug.spot('monitor');
-                const books = window.roomDebug.spot('books');
-                return opacity > 0 && opacity < 1 && height > before.glass[3] + 40 &&
-                    Math.hypot(monitor.x - books.x, monitor.y - books.y) > before.distance + 20;
-            }, initial, { timeout: 8000 })
+            page.waitForFunction((width) => {
+                const glass = document.getElementById('monitor-glass');
+                return !document.getElementById('terminal-fullscreen').open &&
+                    glass.getBoundingClientRect().width > width + 10 &&
+                    getComputedStyle(glass).visibility === 'visible' && document.getElementById('crt-viewport').parentElement === glass;
+            }, glass.width, { timeout: 8000 })
         ]);
+        await page.waitForFunction(() => {
+            const layer = Number(document.getElementById('terminal-fullscreen').style.getPropertyValue('--terminal-layer'));
+            return window.terminalAnchor && layer > 0 && layer < 1 &&
+                Math.abs(window.monitorSpan() - window.terminalAnchor.span) < 0.1;
+        });
         const anchor = await page.evaluate(() => window.terminalAnchor);
-        assert.ok(anchor.every((value, i) => Math.abs(value - initial.glass[i]) < 1), 'the overlay starts on the monitor glass');
-        await page.waitForFunction(() => getComputedStyle(document.getElementById('terminal-fullscreen-panel')).opacity === '1');
+        assert.ok(anchor.panel.every((value, i) => Math.abs(value - anchor.glass[i]) < 1), 'the overlay starts on the monitor glass');
+        await page.waitForFunction(() => !document.getElementById('terminal-fullscreen-panel').style.transform);
         assert.deepEqual(await page.locator('#terminal-fullscreen-panel').boundingBox(), { x: 0, y: 0, width: 390, height: 844 });
         await Promise.all([
             page.tap('#terminal-return'),
             page.waitForFunction(() => {
                 const panel = document.getElementById('terminal-fullscreen-panel');
-                const opacity = Number(getComputedStyle(panel).opacity);
-                return opacity > 0 && opacity < 1 && panel.getBoundingClientRect().height < innerHeight - 40;
+                return document.getElementById('terminal-fullscreen').open &&
+                    panel.getBoundingClientRect().height < innerHeight - 40 &&
+                    Math.abs(window.monitorSpan() - window.terminalAnchor.span) < 0.1;
             }, null, { timeout: 8000 })
         ]);
-        await page.waitForFunction(() => !document.getElementById('terminal-fullscreen').open && window.roomDebug.looking);
+        await page.waitForFunction(() => {
+            const glass = document.getElementById('monitor-glass');
+            return !document.getElementById('terminal-fullscreen').open && window.roomDebug.looking &&
+                document.getElementById('crt-viewport').parentElement === glass && getComputedStyle(glass).visibility === 'visible' &&
+                window.terminalAnchor.span - window.monitorSpan() > 10;
+        });
         assert.deepEqual(page.errors, []);
         await page.context().close();
     });
@@ -454,6 +470,7 @@ const lastOutput = (page) => page.evaluate(() => document.querySelector('.termin
         const back = await page.locator('#terminal-return').boundingBox();
         assert.equal(back.y + back.height, 390);
         await page.tap('#terminal-return');
+        await frame();
         await page.waitForFunction(() => document.getElementById('monitor-shell').style.transform !== '');
         for (const id of ['phone', 'console', 'books', 'window']) {
             const target = await spot(page, id);
