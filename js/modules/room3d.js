@@ -11,10 +11,10 @@
 // World units are metres. The origin is the viewport centre on the screen
 // plane, +y is up and +z points at the viewer.
 
-import { BOOK_LINKS } from '../constants.js?v=20261202.2';
-import { currentDaylight, onDaylight } from './daylight.js?v=20261202.2';
+import { BOOK_LINKS } from '../constants.js?v=20261202.3';
+import { currentDaylight, onDaylight } from './daylight.js?v=20261202.3';
 
-const VENDOR = '../vendor/three.min.js?v=20261202.2';
+const VENDOR = '../vendor/three.min.js?v=20261202.3';
 const OFF_KEY = 'room3d-off';
 const SCREEN_HEIGHT = 0.33;
 const CAMERA_DISTANCE = 1.15; // in viewport heights
@@ -742,6 +742,37 @@ function clearFocus() {
     setOut(false);
 }
 
+// Move the live terminal into the top layer. The glass stays in the model's layout.
+function openTerminal() {
+    const { fullscreen, expand, viewport, crt, content } = S;
+    if (expand.hidden || fullscreen.open || S.entrance < 1 || S.focusTarget) return false;
+    const scroll = content.scrollTop;
+    fullscreen.firstElementChild.append(viewport, crt);
+    viewport.inert = false;
+    root.dataset.terminalFullscreen = '';
+    fullscreen.showModal();
+    content.focus({ preventScroll: true });
+    content.scrollTop = scroll;
+    invalidate();
+    return true;
+}
+
+function closeTerminal(returnToRoom = false) {
+    const { fullscreen, expand, glass, viewport, crt, content } = S;
+    if (!fullscreen.open) return;
+    const scroll = content.scrollTop;
+    fullscreen.close();
+    delete root.dataset.terminalFullscreen;
+    glass.prepend(viewport, crt);
+    viewport.inert = !expand.hidden;
+    content.scrollTop = scroll;
+    if (returnToRoom) {
+        if (!S.lookTarget) room3d.look(true);
+        expand.focus({ preventScroll: true });
+    }
+    invalidate();
+}
+
 // ---------- layout: fit the model to the DOM ----------
 
 function measure() {
@@ -758,6 +789,8 @@ function layout() {
     const { s, g, W, H } = measure();
     if (!g.width || !g.height) return;
     const wide = desktop.matches;
+    S.expand.hidden = wide || typeof S.fullscreen.showModal !== 'function';
+    S.viewport.inert = !S.expand.hidden && !S.fullscreen.open;
     const portrait = !wide && H >= W;
     const u = Math.max(g.height, g.width * 0.75) / SCREEN_HEIGHT;
     const dm = (CAMERA_DISTANCE * H) / u;
@@ -1130,7 +1163,8 @@ function tick(now) {
     if (Object.keys(S.fx).some(fx)) busy = true;
 
     // Ambient motion: fans turn at the swarm's pace, the neon cursor blinks.
-    S.ambient = !S.still && !reduced.matches && !document.hidden;
+    const visible = !document.hidden && !S.fullscreen.open;
+    S.ambient = !S.still && !reduced.matches && visible;
     if (S.ambient) for (const fan of p.fans) fan.rotation.z += fan.userData.direction * S.fanRate * 5 * dt;
 
     // The door swings in ahead of the camera; the hallway light fades behind it.
@@ -1141,7 +1175,7 @@ function tick(now) {
     const k = placeCamera();
     if (S.px !== S.pxDrawn || S.py !== S.pyDrawn || k !== S.kDrawn) S.dirty = true;
     const ambientFrame = S.ambient && (S.frame = (S.frame + 1) % 2) === 0;
-    if (!document.hidden && (S.dirty || busy || ambientFrame)) {
+    if (visible && (S.dirty || busy || ambientFrame)) {
         S.renderer.render(S.scene, S.camera);
         // Present the settled pose on the next frame when ambient draws are off.
         S.dirty = busy && !S.ambient;
@@ -1220,6 +1254,11 @@ function build(canvas, gl) {
         canvas, renderer, scene, camera, parts, monitor, materials, powerHalo, ambientLight, screenLight, screenSpill, fill,
         shell: document.getElementById('monitor-shell'),
         glass: document.getElementById('monitor-glass'),
+        fullscreen: document.getElementById('terminal-fullscreen'),
+        expand: document.getElementById('terminal-expand'),
+        viewport: document.getElementById('crt-viewport'),
+        crt: document.getElementById('crt-screen'),
+        content: document.getElementById('terminal-content'),
         ambientBase: 1, screenBase: 0.5, skyTint: new T.Color(), skyBase: new T.Color(0x7f93bd),
         entrance: 1, lookT: 0, lookTarget: 0, px: 0, py: 0,
         focusId: null, focusT: 0, focusTarget: 0, hover: null, out: false, pointer: null, hoverCheck: false,
@@ -1247,7 +1286,14 @@ function build(canvas, gl) {
     let resizeFrame = 0;
     window.addEventListener('resize', () => {
         cancelAnimationFrame(resizeFrame);
-        resizeFrame = requestAnimationFrame(() => S && layout());
+        resizeFrame = requestAnimationFrame(() => {
+            if (!S) return;
+            if (desktop.matches && S.fullscreen.open) {
+                closeTerminal();
+                endLook();
+            }
+            layout();
+        });
     }, { signal });
     document.addEventListener('visibilitychange', invalidate, { signal });
     window.addEventListener('theme-changed', () => requestAnimationFrame(readTheme), { signal });
@@ -1260,10 +1306,16 @@ function build(canvas, gl) {
 
     // Pressing the room (anything outside the monitor) steps back to look at
     // it. There a drag orbits and the wheel or a pinch zooms. Pressing the
-    // monitor returns; the handheld, the books and the window come up close,
-    // and from there a press beside them or Escape steps back out.
+    // monitor opens the terminal. A press beside a close-up steps back out.
     S.back?.addEventListener('click', () => room3d.focus(null), { signal });
     document.getElementById('room-open')?.addEventListener('click', () => room3d.look(true), { signal });
+    S.expand.addEventListener('click', openTerminal, { signal });
+    const returnToRoom = (event) => {
+        event.preventDefault();
+        closeTerminal(true);
+    };
+    document.getElementById('terminal-return').addEventListener('click', returnToRoom, { signal });
+    S.fullscreen.addEventListener('cancel', returnToRoom, { signal });
     const pointers = new Map();
     let drag = null;
     const spread = () => {
@@ -1273,7 +1325,7 @@ function build(canvas, gl) {
     const capture = { signal, capture: true };
     window.addEventListener('pointerdown', (event) => {
         let opening = false;
-        if (event.button !== 0 || event.target.closest?.('#room-focus')) return;
+        if (S.fullscreen.open || event.button !== 0 || event.target.closest?.('#room-focus')) return;
         if (!S.lookTarget) {
             if (event.target !== document.body && event.target !== root) return;
             if (!room3d.look(true, { x: event.clientX, y: event.clientY })) return;
@@ -1284,6 +1336,7 @@ function build(canvas, gl) {
         else if (drag) drag.moved = Infinity;
     }, capture);
     window.addEventListener('pointermove', (event) => {
+        if (S.fullscreen.open) return;
         const point = pointers.get(event.pointerId);
         if (!pointers.size && event.pointerType === 'mouse') {
             S.pointer = { x: event.clientX, y: event.clientY };
@@ -1314,8 +1367,9 @@ function build(canvas, gl) {
         if (S.focusTarget) {
             if (hit?.startsWith('book:')) openBook(hit);
             else if (!hit) room3d.focus(null);
-        } else if (hit === 'monitor') endLook();
-        else if (hit) room3d.focus(hit);
+        } else if (hit === 'monitor') {
+            if (!openTerminal()) endLook();
+        } else if (hit) room3d.focus(hit);
     };
     window.addEventListener('pointerup', release, capture);
     window.addEventListener('pointercancel', release, capture);
@@ -1324,7 +1378,7 @@ function build(canvas, gl) {
         drag = null;
     }, { signal });
     window.addEventListener('wheel', (event) => {
-        if (!S.lookTarget) return;
+        if (!S.lookTarget || S.fullscreen.open) return;
         event.preventDefault();
         if (S.focusTarget) return;
         orbitBy(0, 0, Math.exp(clamp(event.deltaY, -120, 120) * 0.0015));
@@ -1334,6 +1388,13 @@ function build(canvas, gl) {
         '+': [0, 0, 0.88], '=': [0, 0, 0.88], '-': [0, 0, 1.14]
     };
     window.addEventListener('keydown', (event) => {
+        if (S.fullscreen.open) {
+            if (event.key === 'Escape') {
+                event.stopPropagation();
+                returnToRoom(event);
+            }
+            return;
+        }
         if (!S.lookTarget) return;
         const move = event.key === 'Escape' ? [] : !S.focusTarget && KEYS[event.key];
         if (!move) return;
@@ -1435,6 +1496,7 @@ export const room3d = {
     setCamera(progress) {
         if (!S) return;
         S.entrance = clamp(progress, 0, 1);
+        if (S.entrance < 1 && S.fullscreen.open) closeTerminal();
         if (S.entrance < 1 && S.lookTarget) {
             S.lookT = S.lookTarget = 0;
             delete root.dataset.roomLook;
@@ -1493,6 +1555,7 @@ export const room3d = {
     look(on = !S?.lookTarget, at = null) {
         if (!S || S.entrance < 1) return false;
         if (on && document.body.dataset.displayMode !== 'flat') return false;
+        if (S.fullscreen.open) closeTerminal();
         S.lookTarget = on ? 1 : 0;
         if (on) {
             if (!S.lookT) {
@@ -1605,6 +1668,8 @@ export const room3d = {
         delete root.dataset.roomHover;
         delete root.dataset.roomOut;
         if (!S) return;
+        closeTerminal();
+        S.viewport.inert = false;
         for (const panel of Object.values(S.panels)) panel?.removeAttribute('style');
         cancelAnimationFrame(S.raf);
         clearInterval(S.cityTimer);

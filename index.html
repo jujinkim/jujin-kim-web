@@ -34,21 +34,21 @@
                 } catch {}
             })();
         </script>
-        <link rel="icon" type="image/svg+xml" href="favicon.svg?v=20261202.2" />
-        <link rel="alternate icon" href="favicon.ico?v=20261202.2" />
-        <link rel="stylesheet" href="css/reset.css?v=20261202.2" />
-        <link rel="stylesheet" href="css/site.css?v=20261202.2" />
-        <link rel="stylesheet" href="css/animations.css?v=20261202.2" />
-        <link rel="stylesheet" href="css/modal.css?v=20261202.2" />
-        <link rel="stylesheet" href="css/responsive.css?v=20261202.2" />
-        <link rel="stylesheet" href="css/scene-motion.css?v=20261202.2" />
+        <link rel="icon" type="image/svg+xml" href="favicon.svg?v=20261202.3" />
+        <link rel="alternate icon" href="favicon.ico?v=20261202.3" />
+        <link rel="stylesheet" href="css/reset.css?v=20261202.3" />
+        <link rel="stylesheet" href="css/site.css?v=20261202.3" />
+        <link rel="stylesheet" href="css/animations.css?v=20261202.3" />
+        <link rel="stylesheet" href="css/modal.css?v=20261202.3" />
+        <link rel="stylesheet" href="css/responsive.css?v=20261202.3" />
+        <link rel="stylesheet" href="css/scene-motion.css?v=20261202.3" />
     </head>
     <body class="crt-effects-enabled">
         <canvas id="room3d" aria-hidden="true"></canvas>
         <button id="room-open" type="button" aria-label="Look around the room">[ room ]</button>
         <div id="room-hint" aria-hidden="true">
-            <span class="hint-room hint-mouse">drag: look around | scroll: zoom | click the monitor: back | click what glows: look closer</span>
-            <span class="hint-room hint-touch">drag: look around | pinch: zoom | tap the monitor: back | tap what glows: look closer</span>
+            <span class="hint-room hint-mouse">drag: look around | scroll: zoom | click the monitor to read | click what glows: look closer</span>
+            <span class="hint-room hint-touch">drag: look around | pinch: zoom | tap the monitor to read | tap what glows: look closer</span>
             <span class="hint-focus hint-mouse">esc or [ back ]: return to the room</span>
             <span class="hint-focus hint-touch">[ back ]: return to the room</span>
         </div>
@@ -274,7 +274,14 @@
                     <span class="screen-corner screen-corner-tr" aria-hidden="true"></span>
                     <span class="screen-corner screen-corner-br" aria-hidden="true"></span>
                     <span class="screen-corner screen-corner-bl" aria-hidden="true"></span>
+                    <button id="terminal-expand" type="button" aria-label="Open terminal" aria-haspopup="dialog" aria-controls="terminal-fullscreen" hidden>
+                        <span>Open terminal</span>
+                    </button>
                 </div>
+                <dialog id="terminal-fullscreen" aria-label="Portfolio terminal">
+                    <div id="terminal-fullscreen-screen"></div>
+                    <a id="terminal-return" href="#room">Back to the room</a>
+                </dialog>
                 <div class="monitor-chin" aria-hidden="true">
                     <span>JK / TERMINAL</span>
                     <span class="monitor-vents"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
@@ -287,6 +294,6 @@
                 </div>
             </div>
         </div>
-        <script type="module" src="js/main.js?v=20261202.2"></script>
+        <script type="module" src="js/main.js?v=20261202.3"></script>
     </body>
 </html>

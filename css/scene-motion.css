@@ -287,11 +287,11 @@ html[data-room3d] #monitor-glass {
     border-radius: 0;
     box-shadow: none;
 }
-html[data-room-look] #monitor-shell {
+html[data-room-look]:not([data-terminal-fullscreen]) #monitor-shell {
     pointer-events: none;
 }
-html[data-room-look],
-html[data-room-look] body {
+html[data-room-look]:not([data-terminal-fullscreen]),
+html[data-room-look]:not([data-terminal-fullscreen]) body {
     touch-action: none;
     user-select: none;
     -webkit-user-select: none;
@@ -669,8 +669,13 @@ html[data-room3d='loading'][data-entrance] #monitor-shell {
 }
 @media not all and (min-width: 1000px) and (min-height: 600px) {
     html[data-room3d] body:not([data-display-mode='web1']) #monitor-shell {
-        width: min(calc(100% - 36px), 152dvh, 740px);
-        height: calc(100dvh - clamp(76px, 18dvh, 160px));
+        width: min(calc(100% - 36px), calc((100dvh - 112px) * 4 / 3 + 20px), var(--room-monitor-width, 560px));
+        height: auto;
+    }
+    html[data-room3d] #monitor-glass {
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        flex: none;
     }
     html[data-room3d] #terminal-container {
         grid-template-columns: minmax(0, 1fr);
@@ -689,14 +694,8 @@ html[data-room3d='loading'][data-entrance] #monitor-shell {
     }
     @media (orientation: portrait) {
         html[data-room3d] body:not([data-display-mode='web1']) {
-            --room-top-space: clamp(36px, 9dvh, 80px);
-            padding-top: var(--room-top-space);
-        }
-        html[data-room3d] body:not([data-display-mode='web1']) #monitor-shell {
-            width: min(calc(100% - 36px), 440px);
-            height: auto;
-            max-height: calc(100dvh - var(--room-top-space) - 64px);
-            aspect-ratio: 4 / 5;
+            --room-monitor-width: 440px;
+            padding-top: clamp(36px, 9dvh, 80px);
         }
         html[data-room3d] #monitor-shell .ascii-title-img {
             max-height: 54px;
@@ -731,6 +730,78 @@ html[data-room3d='loading'][data-entrance] #monitor-shell {
         }
     }
 }
+
+#terminal-expand {
+    display: none;
+    position: absolute;
+    inset: 0;
+    z-index: 301;
+    place-items: end center;
+    padding: 14px;
+    border: 0;
+    background: linear-gradient(transparent 35%, var(--terminal-bg));
+    color: var(--terminal-highlight);
+    font: inherit;
+    cursor: zoom-in;
+    touch-action: manipulation;
+}
+html[data-room3d='on']:not([data-entrance], [data-room-focus], [data-terminal-fullscreen]) #terminal-expand:not([hidden]) {
+    display: grid;
+}
+#terminal-expand > span {
+    padding: 6px 12px;
+    border: 1px solid var(--terminal-border);
+    background: var(--terminal-bg);
+    font-size: 13px;
+}
+#terminal-expand:focus-visible {
+    outline: 2px solid var(--terminal-highlight);
+    outline-offset: -3px;
+}
+html[data-room-look] #terminal-expand {
+    background: transparent;
+}
+html[data-room-look] #terminal-expand:not(:focus-visible) > span {
+    visibility: hidden;
+}
+
+#terminal-fullscreen[open] {
+    position: fixed;
+    inset: 0;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    width: 100%;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    overflow: hidden;
+    border: 0;
+    background: var(--terminal-bg);
+    color: var(--terminal-fg);
+    container: monitor / inline-size;
+}
+#terminal-fullscreen-screen {
+    position: relative;
+    min-width: 0;
+    overflow: hidden;
+}
+#terminal-return {
+    display: grid;
+    place-items: center;
+    min-height: 44px;
+    padding: 6px 12px;
+    border-top: 1px solid var(--terminal-border);
+    color: var(--terminal-highlight);
+    font-size: 13px;
+    text-decoration: underline;
+    touch-action: manipulation;
+}
+#terminal-return:focus-visible {
+    outline-offset: -3px;
+}
+
 @media (orientation: landscape) and (max-height: 480px) {
     html[data-room3d] #monitor-shell .ascii-title-img {
         max-height: 44px;
@@ -739,6 +810,7 @@ html[data-room3d='loading'][data-entrance] #monitor-shell {
 @media print {
     #room3d,
     #room-open,
+    #terminal-expand,
     #room-focus,
     #room-hint {
         display: none !important;
