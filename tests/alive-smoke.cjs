@@ -346,6 +346,8 @@ const lastOutput = (page) => page.evaluate(() => document.querySelector('.termin
         }
         assert.ok(seen.has('dolly'));
         assert.equal(await shellTransform(page), 'none');
+        const monitor = await page.locator('#monitor-shell').boundingBox();
+        assert.ok(Math.abs(monitor.height - monitor.width * 1.25) <= 1, 'portrait monitor keeps its 4:5 proportions');
         assert.ok(await page.locator('#room3d').isVisible());
         assert.ok(await page.locator('#room-open').isVisible());
         await page.waitForFunction(() => document.getElementById('starfield').classList.contains('in-sky'));

@@ -11,10 +11,10 @@
 // World units are metres. The origin is the viewport centre on the screen
 // plane, +y is up and +z points at the viewer.
 
-import { BOOK_LINKS } from '../constants.js?v=20261202.1';
-import { currentDaylight, onDaylight } from './daylight.js?v=20261202.1';
+import { BOOK_LINKS } from '../constants.js?v=20261202.2';
+import { currentDaylight, onDaylight } from './daylight.js?v=20261202.2';
 
-const VENDOR = '../vendor/three.min.js?v=20261202.1';
+const VENDOR = '../vendor/three.min.js?v=20261202.2';
 const OFF_KEY = 'room3d-off';
 const SCREEN_HEIGHT = 0.33;
 const CAMERA_DISTANCE = 1.15; // in viewport heights
@@ -758,6 +758,7 @@ function layout() {
     const { s, g, W, H } = measure();
     if (!g.width || !g.height) return;
     const wide = desktop.matches;
+    const portrait = !wide && H >= W;
     const u = Math.max(g.height, g.width * 0.75) / SCREEN_HEIGHT;
     const dm = (CAMERA_DISTANCE * H) / u;
     const vmin = Math.min(W, H);
@@ -808,10 +809,12 @@ function layout() {
     const up = (fraction) => ((fraction * H) / u) * depthScale(wallZ) + cy - deskY;
     place(neon, 1, wallZ, 0.3, 0.72, margin > 70 ? up(0.33) : 0.95);
     place(shelf, 1, wallZ - 0.01, 0.68, 1.5, margin > 70 ? up(0.1) : 0.62);
-    if (W < H && margin <= 70) {
+    if (portrait && margin <= 70) {
         const wallUnit = depthScale(wallZ) / u;
-        neon.scale.setScalar(clamp(s.top * wallUnit * 2.4, 0.24, 0.8));
+        neon.scale.setScalar(clamp(W * 0.8 * wallUnit, 0.24, 0.8));
         neon.position.set(-0.22 * W * wallUnit, ((H - s.top) / 2) * wallUnit - deskY, wallZ);
+        shelf.scale.setScalar(clamp(W * 0.56 * wallUnit, 0.32, 0.85));
+        shelf.position.set(0.22 * W * wallUnit, (H / 2 - s.top * 0.66) * wallUnit - deskY, wallZ - 0.01);
     }
 
     // Camera poses away from rest, framed relative to the monitor.
@@ -824,7 +827,7 @@ function layout() {
         return { position, quaternion, target };
     };
     const lookX = wide ? 0.5 : 0.15, lookY = wide ? 0.36 : 0.46;
-    const lookDistance = wide ? 3.5 : 3.6;
+    const lookDistance = wide ? 3.5 : portrait ? clamp(2.1 / dm, ORBIT.distMin, 3.6) : 3.6;
     // The entrance starts in the hallway, facing the closed door.
     const doorway = new T.Vector3(0, 0.6, 4.3).add(room.position);
     S.poses = {

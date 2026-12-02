@@ -687,6 +687,49 @@ html[data-room3d='loading'][data-entrance] #monitor-shell {
     html[data-room3d='on']:not([data-entrance], [data-room-look]) #room-open {
         display: block;
     }
+    @media (orientation: portrait) {
+        html[data-room3d] body:not([data-display-mode='web1']) {
+            --room-top-space: clamp(36px, 9dvh, 80px);
+            padding-top: var(--room-top-space);
+        }
+        html[data-room3d] body:not([data-display-mode='web1']) #monitor-shell {
+            width: min(calc(100% - 36px), 440px);
+            height: auto;
+            max-height: calc(100dvh - var(--room-top-space) - 64px);
+            aspect-ratio: 4 / 5;
+        }
+        html[data-room3d] #monitor-shell .ascii-title-img {
+            max-height: 54px;
+        }
+        html[data-room3d] .profile-header-container {
+            flex-direction: row;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 10px;
+            text-align: left;
+        }
+        html[data-room3d] .profile-header-container #profile-picture {
+            width: clamp(56px, 24cqw, 104px);
+            height: auto;
+            aspect-ratio: 1;
+        }
+        html[data-room3d] .profile-meta {
+            align-items: flex-start;
+            min-width: 0;
+        }
+        html[data-room3d] .profile-meta .subtitle {
+            margin-bottom: 7px;
+            font-size: 12px;
+        }
+        html[data-room3d] .profile-meta .role-tags {
+            justify-content: flex-start;
+            gap: 4px;
+        }
+        html[data-room3d] .profile-meta .role-tag {
+            padding: 3px 6px;
+            font-size: 11px;
+        }
+    }
 }
 @media (orientation: landscape) and (max-height: 480px) {
     html[data-room3d] #monitor-shell .ascii-title-img {
