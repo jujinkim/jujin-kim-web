@@ -1,6 +1,6 @@
-import { createWorld } from './world.js?v=20261202.6';
-import { createAudio } from './audio.js?v=20261202.6';
-import { room3d } from './room3d.js?v=20261202.6';
+import { createWorld } from './world.js?v=20261202.7';
+import { createAudio } from './audio.js?v=20261202.7';
+import { room3d } from './room3d.js?v=20261202.7';
 
 // The background of the terminal screen: an evolving particle swarm drawn on
 // the #starfield canvas. It follows the pointer, evolves by a genetic

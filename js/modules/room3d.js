@@ -11,10 +11,10 @@
 // World units are metres. The origin is the viewport centre on the screen
 // plane, +y is up and +z points at the viewer.
 
-import { BOOK_LINKS } from '../constants.js?v=20261202.6';
-import { currentDaylight, onDaylight } from './daylight.js?v=20261202.6';
+import { BOOK_LINKS } from '../constants.js?v=20261202.7';
+import { currentDaylight, onDaylight } from './daylight.js?v=20261202.7';
 
-const VENDOR = '../vendor/three.min.js?v=20261202.6';
+const VENDOR = '../vendor/three.min.js?v=20261202.7';
 const OFF_KEY = 'room3d-off';
 const SCREEN_HEIGHT = 0.33;
 const CAMERA_DISTANCE = 1.15; // in viewport heights
@@ -746,6 +746,22 @@ function clearFocus() {
     setOut(false);
 }
 
+function syncBackWatcher() {
+    if (!window.CloseWatcher) return;
+    // The modal dialog handles platform close requests while it is open.
+    if (S.fullscreen.open || !(S.lookTarget || S.terminalMotion)) {
+        S.backWatcher?.destroy();
+        S.backWatcher = null;
+    } else if (!S.backWatcher) {
+        S.backWatcher = new CloseWatcher({ signal: S.events.signal });
+        S.backWatcher.onclose = () => {
+            S.backWatcher = null;
+            stepBack();
+            syncBackWatcher();
+        };
+    }
+}
+
 function openTerminal() {
     if (S.expand.hidden || S.fullscreen.open || S.terminalMotion || S.entrance < 1 || S.focusTarget) return false;
     if (reduced.matches) {
@@ -765,6 +781,7 @@ function mountTerminal() {
     viewport.inert = false;
     root.dataset.terminalFullscreen = '';
     fullscreen.showModal();
+    syncBackWatcher();
     content.focus({ preventScroll: true });
     content.scrollTop = scroll;
 }
@@ -785,6 +802,7 @@ function startTerminalAnimation(to) {
     S.terminalMotion = { from, to, start: performance.now(), duration: TERMINAL_TRANSITION_MS * Math.abs(to - from) };
     S.terminalCloseupDrawn = false;
     root.dataset.terminalMotion = '';
+    syncBackWatcher();
     invalidate();
 }
 
@@ -807,8 +825,7 @@ function animateTerminal(now) {
     return true;
 }
 
-function returnToRoom(event) {
-    event.preventDefault();
+function returnToRoom() {
     if (reduced.matches || !S.terminalProgress) {
         closeTerminal(true);
         return;
@@ -828,6 +845,7 @@ function closeTerminal(restoreRoom = false) {
         if (!S.lookTarget) room3d.look(true);
         S.expand.focus({ preventScroll: true });
     }
+    syncBackWatcher();
     invalidate();
 }
 
@@ -1108,6 +1126,7 @@ function presentTerminal() {
         if (S.fullscreen.open) {
             unmountTerminal();
             clearTerminalLayerStyle();
+            syncBackWatcher();
         }
         return;
     }
@@ -1395,7 +1414,7 @@ function build(canvas, gl) {
             phone: document.getElementById('focus-phone'),
             label: document.getElementById('focus-book-label')
         },
-        back: document.getElementById('focus-back'),
+        back: document.getElementById('focus-back'), backWatcher: null,
         rayA: new T.Vector3(), rayB: new T.Vector3(), rayD: new T.Vector3(),
         power: 1, powerTarget: 1, lights: 1, lightsTarget: 1, lamp: false,
         screenColor: new T.Color(0x050607), fanRate: 0.25, fx: {}, frame: 0, last: 0, raf: 0, dirty: true, still: false, ambient: false, carried: false,
@@ -1436,8 +1455,16 @@ function build(canvas, gl) {
     S.back?.addEventListener('click', () => room3d.focus(null), { signal });
     document.getElementById('room-open')?.addEventListener('click', () => room3d.look(true), { signal });
     S.expand.addEventListener('click', openTerminal, { signal });
-    document.getElementById('terminal-return').addEventListener('click', returnToRoom, { signal });
-    S.fullscreen.addEventListener('cancel', returnToRoom, { signal });
+    document.getElementById('terminal-return').addEventListener('click', (event) => {
+        event.preventDefault();
+        returnToRoom();
+    }, { signal });
+    S.fullscreen.addEventListener('cancel', (event) => {
+        if (event.cancelable) {
+            event.preventDefault();
+            returnToRoom();
+        } else closeTerminal(true);
+    }, { signal });
     const pointers = new Map();
     let drag = null;
     const spread = () => {
@@ -1510,22 +1537,15 @@ function build(canvas, gl) {
         '+': [0, 0, 0.88], '=': [0, 0, 0.88], '-': [0, 0, 1.14]
     };
     window.addEventListener('keydown', (event) => {
-        if (S.fullscreen.open || S.terminalMotion) {
-            if (event.key === 'Escape') {
-                event.stopPropagation();
-                returnToRoom(event);
-            }
-            return;
+        if (event.key === 'Escape') {
+            if (!stepBack()) return;
+        } else {
+            const move = KEYS[event.key];
+            if (!move || S.fullscreen.open || S.terminalMotion || !S.lookTarget || S.focusTarget) return;
+            orbitBy(...move);
         }
-        if (!S.lookTarget) return;
-        const move = event.key === 'Escape' ? [] : !S.focusTarget && KEYS[event.key];
-        if (!move) return;
         event.preventDefault();
         event.stopPropagation();
-        // Escape steps back one level: close-up, room, reading.
-        if (move.length) orbitBy(...move);
-        else if (S.focusTarget) room3d.focus(null);
-        else endLook();
     }, capture);
 }
 
@@ -1545,6 +1565,14 @@ function readTheme() {
 
 function endLook() {
     if (S?.lookTarget) room3d.look(false);
+}
+
+function stepBack() {
+    if (S.fullscreen.open || S.terminalMotion) returnToRoom();
+    else if (S.focusTarget) room3d.focus(null);
+    else if (S.lookTarget) endLook();
+    else return false;
+    return true;
 }
 
 export const room3d = {
@@ -1623,6 +1651,7 @@ export const room3d = {
             S.lookT = S.lookTarget = 0;
             delete root.dataset.roomLook;
             clearFocus();
+            syncBackWatcher();
         }
         placeCamera();
         invalidate();
@@ -1682,10 +1711,12 @@ export const room3d = {
         else {
             S.lookTarget = 0;
             S.focusTarget = 0;
+            if (!S.lookT) delete root.dataset.roomLook;
             delete root.dataset.roomFocus;
             setHover(null);
             setOut(false);
         }
+        syncBackWatcher();
         invalidate();
         return true;
     },

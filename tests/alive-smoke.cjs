@@ -487,6 +487,46 @@ const lastOutput = (page) => page.evaluate(() => document.querySelector('.termin
         await page.context().close();
     });
 
+    await check('3D room on touch: platform close requests step back before browser history', async () => {
+        const page = await open(browser, { path: FORCED, isMobile: true, hasTouch: true, reducedMotion: 'reduce', viewport: { width: 390, height: 844 } });
+        // Let Chromium process Escape as a native close request, as Android
+        // does for system Back, without calling the site's keydown handler.
+        await page.context().addInitScript(() => {
+            window.addEventListener('keydown', (event) => {
+                if (event.key === 'Escape') event.stopImmediatePropagation();
+            }, true);
+        });
+        await page.reload();
+        await room3dOn(page);
+        await page.tap('#terminal-expand');
+        await page.tap('[data-section="technologies"]');
+        const historyEntry = () => page.evaluate(() => [location.href, history.length]);
+        const before = await historyEntry();
+
+        await page.keyboard.press('Escape');
+        await page.waitForFunction(() => !document.getElementById('terminal-fullscreen').open &&
+            document.getElementById('monitor-shell').style.transform.startsWith('matrix3d'));
+        const target = await spot(page, 'phone');
+        await page.touchscreen.tap(target.x, target.y);
+        await page.waitForFunction(() => window.roomDebug.focused === 'phone');
+
+        await page.keyboard.press('Escape');
+        assert.deepEqual(await page.evaluate(() => [window.roomDebug.focused, window.roomDebug.looking]), [null, true]);
+        await page.keyboard.press('Escape');
+        await page.locator('#room-open').waitFor();
+        assert.equal(await page.evaluate(() => window.roomDebug.looking), false);
+        assert.deepEqual(await historyEntry(), before);
+
+        await page.tap('#terminal-expand');
+        assert.ok(await page.locator('#technologies').isVisible());
+        await page.keyboard.press('Escape');
+        await page.keyboard.press('Escape');
+        await page.goBack();
+        assert.equal(new URL(page.url()).hash, '');
+        assert.deepEqual(page.errors, []);
+        await page.context().close();
+    });
+
     await check('a generation moves the rack meter and blinks a drive', async () => {
         const page = await open(browser);
         await page.waitForFunction(() => window.swarmDebug?.stats().frames > 5);

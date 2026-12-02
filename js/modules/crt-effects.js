@@ -1,10 +1,10 @@
-import { createCurvature } from './screen-curvature.js?v=20261202.6';
-import { monitorPerformance } from './display-performance.js?v=20261202.6';
-import { cleanup as stopAnimations, setAnimationResolution } from './animations.js?v=20261202.6';
-import { initDesktopScene } from './desktop-scene.js?v=20261202.6';
-import { runEntrance, cancelEntrance, entranceActive } from './entrance.js?v=20261202.6';
-import { stillRoom } from './room-life.js?v=20261202.6';
-import { room3d } from './room3d.js?v=20261202.6';
+import { createCurvature } from './screen-curvature.js?v=20261202.7';
+import { monitorPerformance } from './display-performance.js?v=20261202.7';
+import { cleanup as stopAnimations, setAnimationResolution } from './animations.js?v=20261202.7';
+import { initDesktopScene } from './desktop-scene.js?v=20261202.7';
+import { runEntrance, cancelEntrance, entranceActive } from './entrance.js?v=20261202.7';
+import { stillRoom } from './room-life.js?v=20261202.7';
+import { room3d } from './room3d.js?v=20261202.7';
 
 // How long a first visit waits in the dark for the 3D room before the CSS
 // room takes the entrance instead.

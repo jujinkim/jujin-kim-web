@@ -1,4 +1,4 @@
-import { room3d } from './room3d.js?v=20261202.6';
+import { room3d } from './room3d.js?v=20261202.7';
 
 const TRACKING_TIME = 90;
 const WHEEL_HOLD = 120;

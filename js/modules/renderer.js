@@ -1,4 +1,4 @@
-import { TUNING as T, RAMP } from './config.js?v=20261202.6';
+import { TUNING as T, RAMP } from './config.js?v=20261202.7';
 import {
     SCREEN_VERT,
     POINT_VERT,
@@ -7,7 +7,7 @@ import {
     DOWN_FRAG,
     BLUR_FRAG,
     COMPOSITE_FRAG
-} from './shaders.js?v=20261202.6';
+} from './shaders.js?v=20261202.7';
 
 const CONTEXT_OPTIONS = {
     alpha: true,
