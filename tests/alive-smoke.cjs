@@ -351,6 +351,25 @@ const lastOutput = (page) => page.evaluate(() => document.querySelector('.termin
         assert.ok(await page.locator('#room3d').isVisible());
         assert.ok(await page.locator('#room-open').isVisible());
         await page.waitForFunction(() => document.getElementById('starfield').classList.contains('in-sky'));
+        const distance = await page.evaluate(() => {
+            const monitor = window.roomDebug.spot('monitor');
+            const books = window.roomDebug.spot('books');
+            return Math.hypot(monitor.x - books.x, monitor.y - books.y);
+        });
+        await Promise.all([
+            page.tap('#terminal-expand'),
+            page.waitForFunction((before) => {
+                const panel = document.getElementById('terminal-fullscreen-panel');
+                const opacity = Number(getComputedStyle(panel).opacity);
+                const width = panel.getBoundingClientRect().width;
+                const monitor = window.roomDebug.spot('monitor');
+                const books = window.roomDebug.spot('books');
+                return opacity > 0 && opacity < 1 && width > innerWidth * 0.5 && width < innerWidth &&
+                    Math.hypot(monitor.x - books.x, monitor.y - books.y) > before + 20;
+            }, distance, { timeout: 8000 })
+        ]);
+        await page.waitForFunction(() => getComputedStyle(document.getElementById('terminal-fullscreen-panel')).opacity === '1');
+        assert.deepEqual(await page.locator('#terminal-fullscreen-panel').boundingBox(), { x: 0, y: 0, width: 390, height: 844 });
         assert.deepEqual(page.errors, []);
         await page.context().close();
     });
@@ -370,6 +389,7 @@ const lastOutput = (page) => page.evaluate(() => document.querySelector('.termin
         await page.tap('#terminal-expand');
         await fullscreen.waitFor();
         assert.deepEqual(await fullscreen.boundingBox(), { x: 0, y: 0, width: 320, height: 568 });
+        assert.equal(await page.locator('#terminal-fullscreen-panel').evaluate((panel) => getComputedStyle(panel).transform), 'none');
         await page.tap('#terminal-return');
         await frame();
         assert.ok(await page.evaluate(() => window.roomDebug.looking));

@@ -11,10 +11,10 @@
 // World units are metres. The origin is the viewport centre on the screen
 // plane, +y is up and +z points at the viewer.
 
-import { BOOK_LINKS } from '../constants.js?v=20261202.3';
-import { currentDaylight, onDaylight } from './daylight.js?v=20261202.3';
+import { BOOK_LINKS } from '../constants.js?v=20261202.4';
+import { currentDaylight, onDaylight } from './daylight.js?v=20261202.4';
 
-const VENDOR = '../vendor/three.min.js?v=20261202.3';
+const VENDOR = '../vendor/three.min.js?v=20261202.4';
 const OFF_KEY = 'room3d-off';
 const SCREEN_HEIGHT = 0.33;
 const CAMERA_DISTANCE = 1.15; // in viewport heights
@@ -22,6 +22,7 @@ const NEAR = 0.05;
 const FAR = 30;
 const LOOK_MS = 1100;
 const FOCUS_MS = 900;
+const TERMINAL_ZOOM_MS = 620;
 // The room is drawn in chunky pixels: one rendered pixel per PIXEL CSS pixels.
 const PIXEL = 2;
 const PIXEL_LEAN = 4;
@@ -744,10 +745,21 @@ function clearFocus() {
 
 // Move the live terminal into the top layer. The glass stays in the model's layout.
 function openTerminal() {
-    const { fullscreen, expand, viewport, crt, content } = S;
+    const { fullscreen, expand, glass, fullscreenScreen, viewport, crt, content, W, H } = S;
     if (expand.hidden || fullscreen.open || S.entrance < 1 || S.focusTarget) return false;
     const scroll = content.scrollTop;
-    fullscreen.firstElementChild.append(viewport, crt);
+    if (!reduced.matches) {
+        const rect = glass.getBoundingClientRect();
+        const scale = clamp(Math.min(rect.width / W, rect.height / H), 0.04, 1);
+        const start = performance.now();
+        S.terminalMotion = {
+            start, scale, zoom: 0,
+            x: (rect.left + rect.width / 2) / W - scale / 2,
+            y: (rect.top + rect.height / 2) / H - scale / 2
+        };
+        animateTerminal(start);
+    }
+    fullscreenScreen.append(viewport, crt);
     viewport.inert = false;
     root.dataset.terminalFullscreen = '';
     fullscreen.showModal();
@@ -757,11 +769,32 @@ function openTerminal() {
     return true;
 }
 
+function finishTerminalAnimation() {
+    S.terminalMotion = null;
+    S.fullscreenPanel.removeAttribute('style');
+}
+
+function animateTerminal(now) {
+    const motion = S.terminalMotion;
+    if (!motion) return false;
+    const progress = clamp((now - motion.start) / TERMINAL_ZOOM_MS, 0, 1);
+    if (progress === 1 || reduced.matches) finishTerminalAnimation();
+    else {
+        const rest = (1 - progress) ** 2;
+        motion.zoom = 1 - rest;
+        const x = motion.x * S.W * rest, y = motion.y * S.H * rest;
+        const scale = motion.scale * rest + motion.zoom;
+        S.fullscreenPanel.style.cssText = `transform:translate3d(${x}px,${y}px,0) scale(${scale});opacity:${progress};pointer-events:none`;
+    }
+    return true;
+}
+
 function closeTerminal(returnToRoom = false) {
     const { fullscreen, expand, glass, viewport, crt, content } = S;
     if (!fullscreen.open) return;
     const scroll = content.scrollTop;
     fullscreen.close();
+    finishTerminalAnimation();
     delete root.dataset.terminalFullscreen;
     glass.prepend(viewport, crt);
     viewport.inert = !expand.hidden;
@@ -869,7 +902,8 @@ function layout() {
             target: S.centre.clone(),
             quaternion: new T.Quaternion().setFromRotationMatrix(new T.Matrix4().lookAt(doorway, S.centre, new T.Vector3(0, 1, 0)))
         },
-        look: pose(lookX, lookY, lookDistance, wide ? 0.06 : 0, 0.06)
+        look: pose(lookX, lookY, lookDistance, wide ? 0.06 : 0, 0.06),
+        terminal: new T.Vector3(cx, cy, Math.max(NEAR * 2, dm * Math.min(g.width / W, g.height / H) * 0.92))
     };
     // The look-around starts from the same framing and orbits from there.
     S.orbitHome = { yaw: Math.atan2(lookX, 1), pitch: Math.atan2(lookY, Math.hypot(lookX, 1)), dist: lookDistance };
@@ -965,13 +999,19 @@ function placeCamera() {
         camera.position.copy(rest);
         camera.quaternion.copy(S.identity);
     }
+    const zoom = S.terminalMotion?.zoom ?? 0;
+    if (zoom) {
+        camera.position.lerp(S.poses.terminal, zoom);
+        camera.quaternion.slerp(S.identity, zoom);
+    }
+    const shiftX = ex * (1 - zoom), shiftY = ey * (1 - zoom);
     const n = NEAR / dm;
     // A wider lens shows the desk across a portrait viewport while orbiting.
     // At rest the projection still matches the DOM at one pixel per pixel.
     const roomView = S.focusId === 'window' ? 1 - ease(S.focusT) : 1;
-    const frame = 1 + (S.roomFrame - 1) * ease(S.lookT) * roomView;
+    const frame = 1 + (S.roomFrame - 1) * ease(S.lookT) * roomView * (1 - zoom);
     const halfW = (W * frame) / 2 / u, halfH = (H * frame) / 2 / u;
-    camera.projectionMatrix.makePerspective((-halfW - ex) * n, (halfW - ex) * n, (halfH - ey) * n, (-halfH - ey) * n, NEAR, FAR);
+    camera.projectionMatrix.makePerspective((-halfW - shiftX) * n, (halfW - shiftX) * n, (halfH - shiftY) * n, (-halfH - shiftY) * n, NEAR, FAR);
     camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
     camera.updateMatrixWorld(true);
     carryShell(k);
@@ -1065,7 +1105,8 @@ function tick(now) {
     S.raf = 0;
     const dt = Math.min(0.1, (now - S.last) / 1000 || 0);
     S.last = now;
-    let busy = false;
+    const terminalAnimating = animateTerminal(now);
+    let busy = terminalAnimating;
 
     // Look-around animation.
     if (S.lookT !== S.lookTarget) {
@@ -1163,8 +1204,8 @@ function tick(now) {
     if (Object.keys(S.fx).some(fx)) busy = true;
 
     // Ambient motion: fans turn at the swarm's pace, the neon cursor blinks.
-    const visible = !document.hidden && !S.fullscreen.open;
-    S.ambient = !S.still && !reduced.matches && visible;
+    const visible = !document.hidden && (!S.fullscreen.open || terminalAnimating);
+    S.ambient = !S.still && !reduced.matches && !S.fullscreen.open && visible;
     if (S.ambient) for (const fan of p.fans) fan.rotation.z += fan.userData.direction * S.fanRate * 5 * dt;
 
     // The door swings in ahead of the camera; the hallway light fades behind it.
@@ -1255,12 +1296,14 @@ function build(canvas, gl) {
         shell: document.getElementById('monitor-shell'),
         glass: document.getElementById('monitor-glass'),
         fullscreen: document.getElementById('terminal-fullscreen'),
+        fullscreenPanel: document.getElementById('terminal-fullscreen-panel'),
+        fullscreenScreen: document.getElementById('terminal-fullscreen-screen'),
         expand: document.getElementById('terminal-expand'),
         viewport: document.getElementById('crt-viewport'),
         crt: document.getElementById('crt-screen'),
         content: document.getElementById('terminal-content'),
         ambientBase: 1, screenBase: 0.5, skyTint: new T.Color(), skyBase: new T.Color(0x7f93bd),
-        entrance: 1, lookT: 0, lookTarget: 0, px: 0, py: 0,
+        entrance: 1, lookT: 0, lookTarget: 0, terminalMotion: null, px: 0, py: 0,
         focusId: null, focusT: 0, focusTarget: 0, hover: null, out: false, pointer: null, hoverCheck: false,
         targets: [], lcdShown: {},
         panels: {
