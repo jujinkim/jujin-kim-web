@@ -1,6 +1,6 @@
-import { onSwarm, swarmEnergy } from './animations.js?v=20261121.3';
-import { room3d } from './room3d.js?v=20261121.3';
-import { currentDaylight } from './daylight.js?v=20261121.3';
+import { onSwarm, swarmEnergy } from './animations.js?v=20261202.1';
+import { room3d } from './room3d.js?v=20261202.1';
+import { currentDaylight } from './daylight.js?v=20261202.1';
 
 // Ties the room's objects to real signals: the swarm's generations and energy,
 // terminal commands, section changes and the hour in Suwon (daylight.js). Nothing here
@@ -84,14 +84,14 @@ function tick() {
 }
 
 function run() {
-    const active = live && !still && !document.hidden && desktop.matches;
+    const active = live && !still && !document.hidden;
+    const cssRoom = active && desktop.matches && !room3d.ready;
     clearInterval(timer);
     clearInterval(skylineTimer);
     timer = skylineTimer = 0;
-    for (const fan of fans) active ? fan.play() : fan.pause();
-    if (!active) return;
-    timer = setInterval(tick, TICK_MS);
-    skylineTimer = setInterval(driftSkyline, 9000);
+    for (const fan of fans) cssRoom ? fan.play() : fan.pause();
+    if (active && (cssRoom || room3d.ready)) timer = setInterval(tick, TICK_MS);
+    if (cssRoom) skylineTimer = setInterval(driftSkyline, 9000);
 }
 
 export function setLamp(on) {
@@ -163,6 +163,7 @@ export function initRoomLife() {
     window.addEventListener('terminal-command', () => flash(drives[1], 'is-busy', 500));
 
     document.addEventListener('visibilitychange', run);
+    window.addEventListener('room3d-changed', run);
     desktop.addEventListener('change', run);
     reduced.addEventListener('change', () => reduced.matches && stillRoom());
     run();

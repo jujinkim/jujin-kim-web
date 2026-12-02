@@ -266,10 +266,26 @@ html body #starfield.in-sky {
 html[data-room3d] #room-scene {
     visibility: hidden;
 }
-html[data-room3d='on'][data-entrance] #room3d,
-html[data-room3d='on'][data-room-look] #room3d {
+html[data-room3d='on'] body:not([data-display-mode='web1']) #room3d {
     display: block;
     opacity: 1;
+}
+/* The model supplies the case, stand and controls; the DOM keeps the screen. */
+html[data-room3d] body:not([data-display-mode='web1']) #monitor-shell {
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+}
+html[data-room3d] body:not([data-display-mode='web1']) #monitor-shell::before,
+html[data-room3d] body:not([data-display-mode='web1']) #monitor-shell::after,
+html[data-room3d] body:not([data-display-mode='web1']) .monitor-face,
+html[data-room3d] body:not([data-display-mode='web1']) .monitor-chin > *,
+html[data-room3d] body:not([data-display-mode='web1']) .monitor-depth {
+    visibility: hidden;
+}
+html[data-room3d] #monitor-glass {
+    border-radius: 0;
+    box-shadow: none;
 }
 html[data-room-look] #monitor-shell {
     pointer-events: none;
@@ -460,10 +476,8 @@ html[data-room-focus='phone'] .phone-apps a {
     border-radius: 2px;
     background: rgba(255, 255, 255, 0.75);
 }
-#focus-back {
-    position: absolute;
-    left: max(18px, env(safe-area-inset-left));
-    top: max(18px, env(safe-area-inset-top));
+#focus-back,
+#room-open {
     padding: 6px 12px;
     border: 1px solid rgba(120, 255, 170, 0.25);
     background: rgba(4, 8, 10, 0.72);
@@ -471,6 +485,20 @@ html[data-room-focus='phone'] .phone-apps a {
     font: inherit;
     font-size: 12px;
     cursor: pointer;
+}
+#room-open {
+    display: none;
+    position: fixed;
+    right: max(12px, env(safe-area-inset-right));
+    top: max(4px, env(safe-area-inset-top));
+    z-index: 4;
+    min-height: 32px;
+    touch-action: manipulation;
+}
+#focus-back {
+    position: absolute;
+    left: max(18px, env(safe-area-inset-left));
+    top: max(18px, env(safe-area-inset-top));
     opacity: 0;
     visibility: hidden;
     transition: opacity 0.4s, visibility 0.4s;
@@ -481,7 +509,9 @@ html[data-room-focus] #focus-back {
     pointer-events: auto;
 }
 #focus-back:hover,
-#focus-back:focus-visible {
+#focus-back:focus-visible,
+#room-open:hover,
+#room-open:focus-visible {
     color: #fff;
     border-color: rgba(120, 255, 170, 0.6);
 }
@@ -610,26 +640,6 @@ html[data-room3d='loading'][data-entrance] #monitor-shell {
 }
 
 @media (min-width: 1000px) and (min-height: 600px) {
-    html[data-room3d='on'] body:not([data-display-mode='web1']) #room3d {
-        display: block;
-        opacity: 1;
-    }
-    /* The model supplies the case, stand and controls; the DOM keeps the screen. */
-    html[data-room3d] body:not([data-display-mode='web1']) #monitor-shell {
-        background: transparent;
-        border-color: transparent;
-        box-shadow: none;
-    }
-    html[data-room3d] body:not([data-display-mode='web1']) #monitor-shell::before,
-    html[data-room3d] body:not([data-display-mode='web1']) #monitor-shell::after,
-    html[data-room3d] body:not([data-display-mode='web1']) .monitor-face,
-    html[data-room3d] body:not([data-display-mode='web1']) .monitor-chin > *,
-    html[data-room3d] body:not([data-display-mode='web1']) .monitor-depth {
-        visibility: hidden;
-    }
-    html[data-room3d] #monitor-glass {
-        box-shadow: none;
-    }
     html[data-room3d='on'] body:not([data-display-mode='web1']) {
         cursor: zoom-out;
     }
@@ -658,15 +668,34 @@ html[data-room3d='loading'][data-entrance] #monitor-shell {
     }
 }
 @media not all and (min-width: 1000px) and (min-height: 600px) {
-    /* On a phone the monitor in the room is the page itself. */
-    html[data-room3d='on'][data-entrance] #monitor-shell,
-    html[data-room-look] #monitor-shell {
-        border-color: transparent;
-        background: transparent;
+    html[data-room3d] body:not([data-display-mode='web1']) #monitor-shell {
+        width: min(calc(100% - 36px), 152dvh, 740px);
+        height: calc(100dvh - clamp(76px, 18dvh, 160px));
+    }
+    html[data-room3d] #terminal-container {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    html[data-room3d] #monitor-shell #terminal-menu .menu-list {
+        justify-content: safe flex-end;
+    }
+    @container monitor (max-width: 300px) {
+        html[data-room3d] #monitor-shell #terminal-menu .menu-list {
+            flex-wrap: wrap;
+            justify-content: flex-start;
+        }
+    }
+    html[data-room3d='on']:not([data-entrance], [data-room-look]) #room-open {
+        display: block;
+    }
+}
+@media (orientation: landscape) and (max-height: 480px) {
+    html[data-room3d] #monitor-shell .ascii-title-img {
+        max-height: 44px;
     }
 }
 @media print {
     #room3d,
+    #room-open,
     #room-focus,
     #room-hint {
         display: none !important;

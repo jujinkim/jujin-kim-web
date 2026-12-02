@@ -334,8 +334,8 @@ const lastOutput = (page) => page.evaluate(() => document.querySelector('.termin
         await page.context().close();
     });
 
-    await check('3D room on a phone: the entrance has a room, reading does not', async () => {
-        const page = await open(browser, { path: FORCED, seen: false, viewport: { width: 390, height: 844 } });
+    await check('3D room on a phone: the room stays visible after the entrance', async () => {
+        const page = await open(browser, { path: FORCED, seen: false, isMobile: true, hasTouch: true, viewport: { width: 390, height: 844 } });
         const seen = new Set();
         const started = Date.now();
         while (Date.now() - started < 25000) {
@@ -346,7 +346,67 @@ const lastOutput = (page) => page.evaluate(() => document.querySelector('.termin
         }
         assert.ok(seen.has('dolly'));
         assert.equal(await shellTransform(page), 'none');
-        assert.equal(await page.evaluate(() => getComputedStyle(document.getElementById('room3d')).display), 'none');
+        assert.ok(await page.locator('#room3d').isVisible());
+        assert.ok(await page.locator('#room-open').isVisible());
+        await page.waitForFunction(() => document.getElementById('starfield').classList.contains('in-sky'));
+        assert.deepEqual(page.errors, []);
+        await page.context().close();
+    });
+
+    await check('3D room on touch: native scrolling, orbit gestures and close-ups survive rotation', async () => {
+        const page = await open(browser, { path: FORCED, isMobile: true, hasTouch: true, reducedMotion: 'reduce', viewport: { width: 320, height: 568 } });
+        await room3dOn(page);
+        await page.tap('[data-section="technologies"]');
+        const content = page.locator('#terminal-content');
+        assert.ok(await page.locator('#technologies').isVisible());
+        const { x, y, width, height } = await content.boundingBox();
+        const cdp = await page.context().newCDPSession(page);
+        const gesture = async (start, end) => {
+            for (const [type, points] of [['touchStart', start], ['touchMove', end], ['touchEnd', []]]) {
+                const touchPoints = points.map(([x, y], id) => ({ x: Math.round(x), y: Math.round(y), id }));
+                await cdp.send('Input.dispatchTouchEvent', { type, touchPoints });
+            }
+        };
+        const middle = x + width / 2;
+        await gesture([[middle, y + height * 0.8]], [[middle, y + height * 0.25]]);
+        await page.waitForFunction(async () => {
+            const content = document.getElementById('terminal-content');
+            const scroll = content.scrollTop;
+            await new Promise((resolve) => setTimeout(resolve, 120));
+            return scroll > 0 && scroll === content.scrollTop;
+        });
+        assert.equal(await shellTransform(page), 'none');
+
+        await page.tap('#room-open');
+        await page.waitForFunction(() => document.getElementById('monitor-shell').style.transform !== '');
+        const beforeDrag = await shellTransform(page);
+        await gesture([[175, 330]], [[135, 300]]);
+        await page.waitForFunction((before) => getComputedStyle(document.getElementById('monitor-shell')).transform !== before, beforeDrag);
+        const beforePinch = await shellTransform(page);
+        await gesture([[120, 320], [200, 320]], [[100, 320], [220, 320]]);
+        await page.waitForFunction((before) => getComputedStyle(document.getElementById('monitor-shell')).transform !== before, beforePinch);
+        assert.equal(await page.evaluate(() => window.roomDebug.looking), true);
+        await page.keyboard.press('Escape');
+        await page.locator('#room-open').waitFor();
+
+        await page.setViewportSize({ width: 844, height: 390 });
+        await page.tap('#room-open');
+        await page.waitForFunction(() => document.getElementById('monitor-shell').style.transform !== '');
+        for (const id of ['phone', 'console', 'books', 'window']) {
+            const target = await spot(page, id);
+            await page.touchscreen.tap(target.x, target.y);
+            assert.equal(await page.evaluate(() => window.roomDebug.focused), id);
+            await page.tap('#focus-back');
+            await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(resolve)));
+        }
+        const monitor = await spot(page, 'monitor');
+        await page.touchscreen.tap(monitor.x, monitor.y);
+        await page.locator('#room-open').waitFor();
+        assert.equal(await shellTransform(page), 'none');
+        assert.ok(await page.locator('#technologies').isVisible());
+        assert.ok(await content.evaluate((element) => element.scrollTop > 0));
+        assert.ok(await page.locator('#room3d').isVisible());
+        assert.deepEqual(page.errors, []);
         await page.context().close();
     });
 

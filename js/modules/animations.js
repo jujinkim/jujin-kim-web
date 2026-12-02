@@ -1,6 +1,6 @@
-import { createWorld } from './world.js?v=20261121.3';
-import { createAudio } from './audio.js?v=20261121.3';
-import { room3d } from './room3d.js?v=20261121.3';
+import { createWorld } from './world.js?v=20261202.1';
+import { createAudio } from './audio.js?v=20261202.1';
+import { room3d } from './room3d.js?v=20261202.1';
 
 // The background of the terminal screen: an evolving particle swarm drawn on
 // the #starfield canvas. It follows the pointer, evolves by a genetic
@@ -74,7 +74,7 @@ export function toggleSound() {
     return audio.enabled;
 }
 
-// With the 3D room on a desktop the swarm is the sky outside the window: its
+// With the 3D room active the swarm is the sky outside the window: its
 // canvas leaves the monitor and sits full-viewport behind the room canvas,
 // which is transparent where the window shows sky. Otherwise it is the
 // screen's background.

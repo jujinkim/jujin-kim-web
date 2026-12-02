@@ -11,10 +11,10 @@
 // World units are metres. The origin is the viewport centre on the screen
 // plane, +y is up and +z points at the viewer.
 
-import { BOOK_LINKS } from '../constants.js?v=20261121.3';
-import { currentDaylight, onDaylight } from './daylight.js?v=20261121.3';
+import { BOOK_LINKS } from '../constants.js?v=20261202.1';
+import { currentDaylight, onDaylight } from './daylight.js?v=20261202.1';
 
-const VENDOR = '../vendor/three.min.js?v=20261121.3';
+const VENDOR = '../vendor/three.min.js?v=20261202.1';
 const OFF_KEY = 'room3d-off';
 const SCREEN_HEIGHT = 0.33;
 const CAMERA_DISTANCE = 1.15; // in viewport heights
@@ -761,18 +761,19 @@ function layout() {
     const u = Math.max(g.height, g.width * 0.75) / SCREEN_HEIGHT;
     const dm = (CAMERA_DISTANCE * H) / u;
     const vmin = Math.min(W, H);
+    const roomFrame = wide ? 1 : Math.max(1.14 * H / W, 600 / H, 1);
     const m = {
         gw: g.width / u,
         gh: g.height / u,
-        bl: wide ? (g.left - s.left) / u : 0.02,
-        br: wide ? (s.right - g.right) / u : 0.02,
-        bt: wide ? (g.top - s.top) / u : 0.02,
-        bb: wide ? (s.bottom - g.bottom) / u : 0.05,
-        stand: wide ? clamp(vmin * 0.045, 30, 64) / u : 0.03
+        bl: (g.left - s.left) / u,
+        br: (s.right - g.right) / u,
+        bt: (g.top - s.top) / u,
+        bb: (s.bottom - g.bottom) / u,
+        stand: (wide ? clamp(vmin * 0.045, 30, 64) : clamp(vmin * 0.04, 12, 24)) / u
     };
     const cx = (g.left + g.width / 2 - W / 2) / u;
     const cy = (H / 2 - (g.top + g.height / 2)) / u;
-    Object.assign(S, { W, H, u, dm, shellLeft: s.left, shellTop: s.top, centre: new T.Vector3(cx, cy, 0) });
+    Object.assign(S, { W, H, u, dm, roomFrame, shellLeft: s.left, shellTop: s.top, centre: new T.Vector3(cx, cy, 0) });
 
     S.monitor.position.set(cx, cy, 0);
     buildMonitor(S.monitor, m);
@@ -786,7 +787,7 @@ function layout() {
 
     // Objects that must be seen while reading sit in the margins beside the
     // monitor: place and size them from the margin's width at their depth.
-    const margin = wide ? Math.min(g.left, W - g.right) - (g.left - s.left) : 0;
+    const margin = Math.min(s.left, W - s.right);
     const depthScale = (z) => (dm - z) / dm;
     const edge = (m.gw / 2 + m.br) * u;
     const place = (group, side, z, width, fill, y = 0, turn = false) => {
@@ -807,6 +808,11 @@ function layout() {
     const up = (fraction) => ((fraction * H) / u) * depthScale(wallZ) + cy - deskY;
     place(neon, 1, wallZ, 0.3, 0.72, margin > 70 ? up(0.33) : 0.95);
     place(shelf, 1, wallZ - 0.01, 0.68, 1.5, margin > 70 ? up(0.1) : 0.62);
+    if (W < H && margin <= 70) {
+        const wallUnit = depthScale(wallZ) / u;
+        neon.scale.setScalar(clamp(s.top * wallUnit * 2.4, 0.24, 0.8));
+        neon.position.set(-0.22 * W * wallUnit, ((H - s.top) / 2) * wallUnit - deskY, wallZ);
+    }
 
     // Camera poses away from rest, framed relative to the monitor.
     const pose = (dx, dy, distance, tx, ty) => {
@@ -817,7 +823,8 @@ function layout() {
         );
         return { position, quaternion, target };
     };
-    const lookX = wide ? 0.5 : 0.4, lookY = 0.36;
+    const lookX = wide ? 0.5 : 0.15, lookY = wide ? 0.36 : 0.46;
+    const lookDistance = wide ? 3.5 : 3.6;
     // The entrance starts in the hallway, facing the closed door.
     const doorway = new T.Vector3(0, 0.6, 4.3).add(room.position);
     S.poses = {
@@ -826,17 +833,17 @@ function layout() {
             target: S.centre.clone(),
             quaternion: new T.Quaternion().setFromRotationMatrix(new T.Matrix4().lookAt(doorway, S.centre, new T.Vector3(0, 1, 0)))
         },
-        look: pose(lookX, lookY, wide ? 3.5 : 3.2, wide ? 0.06 : 0, 0.06)
+        look: pose(lookX, lookY, lookDistance, wide ? 0.06 : 0, 0.06)
     };
     // The look-around starts from the same framing and orbits from there.
-    S.orbitHome = { yaw: Math.atan2(lookX, 1), pitch: Math.atan2(lookY, Math.hypot(lookX, 1)), dist: wide ? 3.5 : 3.2 };
+    S.orbitHome = { yaw: Math.atan2(lookX, 1), pitch: Math.atan2(lookY, Math.hypot(lookX, 1)), dist: lookDistance };
     if (!S.lookTarget && !S.lookT) resetOrbit();
 
     // Close-up poses: far enough back that the thing fills `fill` of the
     // view's height, or most of its width on a narrow screen.
     S.scene.updateMatrixWorld(true);
     buildTargets(m);
-    const seenW = W / u / dm, seenH = H / u / dm; // metres in view per metre of distance
+    const seenW = (W * roomFrame) / u / dm, seenH = (H * roomFrame) / u / dm; // metres in view per metre of distance
     const aimed = (position, target) => ({
         position,
         quaternion: new T.Quaternion().setFromRotationMatrix(new T.Matrix4().lookAt(position, target, new T.Vector3(0, 1, 0)))
@@ -923,7 +930,11 @@ function placeCamera() {
         camera.quaternion.copy(S.identity);
     }
     const n = NEAR / dm;
-    const halfW = W / 2 / u, halfH = H / 2 / u;
+    // A wider lens shows the desk across a portrait viewport while orbiting.
+    // At rest the projection still matches the DOM at one pixel per pixel.
+    const roomView = S.focusId === 'window' ? 1 - ease(S.focusT) : 1;
+    const frame = 1 + (S.roomFrame - 1) * ease(S.lookT) * roomView;
+    const halfW = (W * frame) / 2 / u, halfH = (H * frame) / 2 / u;
     camera.projectionMatrix.makePerspective((-halfW - ex) * n, (halfW - ex) * n, (halfH - ey) * n, (-halfH - ey) * n, NEAR, FAR);
     camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
     camera.updateMatrixWorld(true);
@@ -1002,10 +1013,6 @@ function carryShell(k) {
 
 // ---------- frame loop ----------
 
-function visible() {
-    return !document.hidden && (desktop.matches || S.entrance < 1 || S.lookT > 0);
-}
-
 function invalidate() {
     if (!S) return;
     S.dirty = true;
@@ -1018,8 +1025,8 @@ function approach(current, target, dt, tau) {
 }
 
 function tick(now) {
-    S.raf = 0;
     if (dead || !S) return;
+    S.raf = 0;
     const dt = Math.min(0.1, (now - S.last) / 1000 || 0);
     S.last = now;
     let busy = false;
@@ -1120,7 +1127,7 @@ function tick(now) {
     if (Object.keys(S.fx).some(fx)) busy = true;
 
     // Ambient motion: fans turn at the swarm's pace, the neon cursor blinks.
-    S.ambient = !S.still && !reduced.matches && visible();
+    S.ambient = !S.still && !reduced.matches && !document.hidden;
     if (S.ambient) for (const fan of p.fans) fan.rotation.z += fan.userData.direction * S.fanRate * 5 * dt;
 
     // The door swings in ahead of the camera; the hallway light fades behind it.
@@ -1131,9 +1138,10 @@ function tick(now) {
     const k = placeCamera();
     if (S.px !== S.pxDrawn || S.py !== S.pyDrawn || k !== S.kDrawn) S.dirty = true;
     const ambientFrame = S.ambient && (S.frame = (S.frame + 1) % 2) === 0;
-    if (visible() && (S.dirty || busy || ambientFrame)) {
+    if (!document.hidden && (S.dirty || busy || ambientFrame)) {
         S.renderer.render(S.scene, S.camera);
-        S.dirty = false;
+        // Present the settled pose on the next frame when ambient draws are off.
+        S.dirty = busy && !S.ambient;
         S.pxDrawn = S.px;
         S.pyDrawn = S.py;
         S.kDrawn = k;
@@ -1252,6 +1260,7 @@ function build(canvas, gl) {
     // monitor returns; the handheld, the books and the window come up close,
     // and from there a press beside them or Escape steps back out.
     S.back?.addEventListener('click', () => room3d.focus(null), { signal });
+    document.getElementById('room-open')?.addEventListener('click', () => room3d.look(true), { signal });
     const pointers = new Map();
     let drag = null;
     const spread = () => {
@@ -1261,10 +1270,10 @@ function build(canvas, gl) {
     const capture = { signal, capture: true };
     window.addEventListener('pointerdown', (event) => {
         let opening = false;
-        if (event.target.closest?.('#room-focus')) return;
+        if (event.button !== 0 || event.target.closest?.('#room-focus')) return;
         if (!S.lookTarget) {
             if (event.target !== document.body && event.target !== root) return;
-            if (!desktop.matches || event.button !== 0 || !room3d.look(true, { x: event.clientX, y: event.clientY })) return;
+            if (!room3d.look(true, { x: event.clientX, y: event.clientY })) return;
             opening = true;
         }
         pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
@@ -1384,6 +1393,7 @@ export const room3d = {
                 root.dataset.room3d = 'on';
                 room3d.ready = true;
                 if (new URLSearchParams(location.search).get('debug') === '1') window.roomDebug = room3d;
+                window.dispatchEvent(new Event('room3d-changed'));
                 return true;
             } catch (error) {
                 console.warn('3D room unavailable:', error.message);
@@ -1397,7 +1407,7 @@ export const room3d = {
     // Where the window's sky is on screen (CSS px), or null when the room is
     // not showing one. The swarm draws itself there, behind this canvas.
     skyRect() {
-        if (!S || !desktop.matches || !visible()) return null;
+        if (!S || document.hidden) return null;
         const origin = S.parts.room.position;
         let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
         for (const [x, y] of [[WINDOW.x0, WINDOW.y0], [WINDOW.x1, WINDOW.y0], [WINDOW.x0, WINDOW.y1], [WINDOW.x1, WINDOW.y1]]) {
@@ -1601,5 +1611,6 @@ export const room3d = {
         S.shell.style.removeProperty('transform-origin');
         S.renderer.dispose();
         S = null;
+        window.dispatchEvent(new Event('room3d-changed'));
     }
 };
