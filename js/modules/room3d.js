@@ -11,10 +11,10 @@
 // World units are metres. The origin is the viewport centre on the screen
 // plane, +y is up and +z points at the viewer.
 
-import { BOOK_LINKS } from '../constants.js?v=20261205.1';
-import { currentDaylight, onDaylight } from './daylight.js?v=20261205.1';
+import { BOOK_LINKS } from '../constants.js?v=20261205.2';
+import { currentDaylight, onDaylight } from './daylight.js?v=20261205.2';
 
-const VENDOR = '../vendor/three.min.js?v=20261205.1';
+const VENDOR = '../vendor/three.min.js?v=20261205.2';
 const OFF_KEY = 'room3d-off';
 const SCREEN_HEIGHT = 0.33;
 const CAMERA_DISTANCE = 1.15; // in viewport heights

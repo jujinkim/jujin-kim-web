@@ -1,4 +1,4 @@
-import { CONTACT_EMAIL, BOOK_LINKS, PHONE_APPS } from '../constants.js?v=20261205.1';
+import { CONTACT_EMAIL, BOOK_LINKS, PHONE_APPS } from '../constants.js?v=20261205.2';
 
 function calculateAge() {
     const birthDate = new Date(1992, 9, 20); // October 20, 1992 (month is 0-indexed)
@@ -346,9 +346,6 @@ function loadTechnologiesSection() {
                 <p class="terminal-muted">  3rd place in game programming competition</p>
                 <p>• <strong>2015-2016: Microsoft Student Partners</strong></p>
                 <p class="terminal-muted">  9th Generation participant</p>
-                <p>• <strong>GitHub Arctic Code Vault</strong></p>
-                <p class="terminal-muted">  Code preserved in Arctic vault for 1000 years</p>
-                <p>  <a href="https://github.com/jujinkim" target="_blank">→ View GitHub Profile</a></p>
             </div>
         </div>
     `;
