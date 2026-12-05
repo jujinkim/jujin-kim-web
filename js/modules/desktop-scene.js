@@ -1,4 +1,4 @@
-import { room3d } from './room3d.js?v=20261205.2';
+import { room3d } from './room3d.js?v=20261205.3';
 
 const TRACKING_TIME = 90;
 const WHEEL_HOLD = 120;
@@ -23,15 +23,7 @@ export function initDesktopScene(glass, signal) {
     }
 
     function render() {
-        if (room3d.ready) {
-            // The 3D room moves its own camera; the DOM stays untransformed.
-            rig.removeAttribute('data-scene-tilted');
-            for (const element of [rig, backdrop, foreground]) element.style.removeProperty('transform');
-            room3d.setCamera(camera);
-            room3d.setParallax(x, y);
-            return;
-        }
-        if (camera < 1) {
+        if (!room3d.ready && camera < 1) {
             rig.removeAttribute('data-scene-tilted');
             rig.style.transformOrigin = '50% calc(100% + var(--monitor-stand-height, 0px))';
             foreground.style.transformOrigin = '50% 100%';
@@ -99,7 +91,8 @@ export function initDesktopScene(glass, signal) {
 
     function canTrack() {
         return (
-            !disabled && camera >= 1 && available.matches && !document.hidden && !glass.classList.contains('power-on')
+            !document.documentElement.hasAttribute('data-room3d') && !disabled && camera >= 1 &&
+            available.matches && !document.hidden && !glass.classList.contains('power-on')
         );
     }
 
@@ -149,6 +142,7 @@ export function initDesktopScene(glass, signal) {
     window.addEventListener('wheel', holdWheel, capture);
     window.addEventListener('blur', reset, { signal });
     window.addEventListener('beforeprint', reset, { signal });
+    window.addEventListener('room3d-changed', reset, { signal });
     document.addEventListener('visibilitychange', reset, { signal });
     available.addEventListener('change', () => {
         if (!available.matches) reset();
@@ -165,9 +159,6 @@ export function initDesktopScene(glass, signal) {
             render();
         },
         disableOnSlowFrame() {
-            // In the 3D room the pointer only moves the camera; slow frames are
-            // handled by the room's own ladder, not by giving up tracking.
-            if (room3d.ready) return false;
             if (disabled || !isTilted()) return false;
             disabled = true;
             pause();

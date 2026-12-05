@@ -1,8 +1,7 @@
 // The room in 3D. The terminal stays real DOM: the monitor model is built
-// around the measured #monitor-glass rectangle and the resting camera uses an
-// off-axis frustum that keeps the screen plane pixel-fixed, so text is never
-// transformed while reading. Away from rest (entrance, look-around) the shell
-// follows the camera through a CSS matrix3d.
+// around the measured #monitor-glass rectangle. The fixed, straight-on reading
+// camera keeps the screen plane pixel-aligned. Away from rest (entrance,
+// look-around) the shell follows the camera through a CSS matrix3d.
 //
 // In the look-around view some things can be pressed: the monitor returns to
 // reading, the handheld, the phone, the books and the window bring the camera
@@ -11,10 +10,10 @@
 // World units are metres. The origin is the viewport centre on the screen
 // plane, +y is up and +z points at the viewer.
 
-import { BOOK_LINKS } from '../constants.js?v=20261205.2';
-import { currentDaylight, onDaylight } from './daylight.js?v=20261205.2';
+import { BOOK_LINKS } from '../constants.js?v=20261205.3';
+import { currentDaylight, onDaylight } from './daylight.js?v=20261205.3';
 
-const VENDOR = '../vendor/three.min.js?v=20261205.2';
+const VENDOR = '../vendor/three.min.js?v=20261205.3';
 const OFF_KEY = 'room3d-off';
 const SCREEN_HEIGHT = 0.33;
 const CAMERA_DISTANCE = 1.15; // in viewport heights
@@ -1032,9 +1031,7 @@ function cameraState() {
 function placeCamera() {
     const { camera, dm, W, H, u } = S;
     const { pose, k } = cameraState();
-    const ex = S.px * 0.05 * k;
-    const ey = -S.py * 0.03 * k;
-    const rest = S.tmp.set(ex, ey, dm);
+    const rest = S.tmp.set(0, 0, dm);
     if (pose) {
         camera.position.copy(pose.position);
         if (S.lookT > 0) {
@@ -1069,14 +1066,13 @@ function placeCamera() {
         camera.position.lerp(S.poses.terminal, zoom);
         camera.quaternion.slerp(S.identity, zoom);
     }
-    const shiftX = ex * (1 - zoom), shiftY = ey * (1 - zoom);
     const n = NEAR / dm;
     // A wider lens shows the desk across a portrait viewport while orbiting.
     // At rest the projection still matches the DOM at one pixel per pixel.
     const roomView = S.focusId === 'window' ? 1 - ease(S.focusT) : 1;
     const frame = 1 + (S.roomFrame - 1) * ease(S.lookT) * roomView * (1 - zoom);
     const halfW = (W * frame) / 2 / u, halfH = (H * frame) / 2 / u;
-    camera.projectionMatrix.makePerspective((-halfW - shiftX) * n, (halfW - shiftX) * n, (halfH - shiftY) * n, (-halfH - shiftY) * n, NEAR, FAR);
+    camera.projectionMatrix.makePerspective(-halfW * n, halfW * n, halfH * n, -halfH * n, NEAR, FAR);
     camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
     camera.updateMatrixWorld(true);
     carryShell(k, zoom);
@@ -1434,7 +1430,7 @@ function build(canvas, gl) {
         crt: document.getElementById('crt-screen'),
         content: document.getElementById('terminal-content'),
         ambientBase: 1, screenBase: 0.5, skyTint: new T.Color(), skyBase: new T.Color(0x7f93bd),
-        entrance: 1, lookT: 0, lookTarget: 0, terminalMotion: null, terminalProgress: 0, px: 0, py: 0,
+        entrance: 1, lookT: 0, lookTarget: 0, terminalMotion: null, terminalProgress: 0,
         focusId: null, focusT: 0, focusTarget: 0, hover: null, out: false, pointer: null, hoverCheck: false,
         targets: [], lcdShown: {},
         panels: {
@@ -1683,14 +1679,6 @@ export const room3d = {
             syncBackWatcher();
         }
         placeCamera();
-        invalidate();
-    },
-
-    // Pointer position in -1..1; at rest it shifts the camera, not the screen.
-    setParallax(x, y) {
-        if (!S || (S.px === x && S.py === y)) return;
-        S.px = x;
-        S.py = y;
         invalidate();
     },
 

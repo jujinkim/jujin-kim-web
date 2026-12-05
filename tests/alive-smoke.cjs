@@ -117,14 +117,16 @@ const lastOutput = (page) => page.evaluate(() => document.querySelector('.termin
         await page.context().close();
     });
 
-    await check('3D room: the screen is untransformed at rest, also while the pointer moves', async () => {
+    await check('3D room: the reading camera stays straight on while the pointer moves', async () => {
         const page = await open(browser, { path: FORCED });
         await room3dOn(page);
         assert.equal(await shellTransform(page), 'none');
         assert.equal(await page.evaluate(() => getComputedStyle(document.getElementById('room3d')).display), 'block');
+        const books = await spot(page, 'books');
         await page.mouse.move(60, 60);
         await page.mouse.move(1300, 800, { steps: 6 });
         await page.waitForTimeout(300);
+        assert.deepEqual(await spot(page, 'books'), books);
         assert.equal(await shellTransform(page), 'none');
         assert.equal(await rigTransform(page), 'none');
         assert.deepEqual(page.errors, []);
@@ -151,6 +153,7 @@ const lastOutput = (page) => page.evaluate(() => document.querySelector('.termin
     await check('3D room: pressing the room steps back, Escape or the monitor returns', async () => {
         const page = await open(browser, { path: FORCED });
         await room3dOn(page);
+        const readingBooks = await spot(page, 'books');
         // Where the room is pressed decides which side the camera steps back to.
         const views = [];
         for (const x of [6, 1434]) {
@@ -188,6 +191,7 @@ const lastOutput = (page) => page.evaluate(() => document.querySelector('.termin
         await page.mouse.click(monitor.x, monitor.y);
         await page.waitForFunction(() => !('roomLook' in document.documentElement.dataset), null, { timeout: 15000 });
         assert.equal(await shellTransform(page), 'none');
+        assert.deepEqual(await spot(page, 'books'), readingBooks);
         assert.deepEqual(page.errors, []);
         await page.context().close();
     });
