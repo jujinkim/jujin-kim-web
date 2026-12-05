@@ -1,8 +1,9 @@
-import { room3d } from './room3d.js?v=20261202.7';
+import { room3d } from './room3d.js?v=20261205.1';
 
 const TRACKING_TIME = 90;
 const WHEEL_HOLD = 120;
 const SETTLED_DISTANCE = 0.001;
+const POINTER_SENSITIVITY = 0.5;
 
 export function initDesktopScene(glass, signal) {
     const rig = document.getElementById('monitor-rig');
@@ -105,8 +106,8 @@ export function initDesktopScene(glass, signal) {
     function move(event) {
         if (event.pointerType !== 'mouse' || !canTrack()) return;
         pressed = event.buttons !== 0;
-        targetX = Math.max(-1, Math.min(1, 2 * event.clientX / window.innerWidth - 1));
-        targetY = Math.max(-1, Math.min(1, 2 * event.clientY / window.innerHeight - 1));
+        targetX = POINTER_SENSITIVITY * Math.max(-1, Math.min(1, 2 * event.clientX / window.innerWidth - 1));
+        targetY = POINTER_SENSITIVITY * Math.max(-1, Math.min(1, 2 * event.clientY / window.innerHeight - 1));
         if (pressed) pause();
         else schedule();
     }

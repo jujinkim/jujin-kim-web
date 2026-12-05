@@ -131,6 +131,23 @@ const lastOutput = (page) => page.evaluate(() => document.querySelector('.termin
         await page.context().close();
     });
 
+    await check('3D room: sustained slow frames disable the reading blur first', async () => {
+        const page = await open(browser, { path: FORCED + '&crt-preview=1' });
+        await room3dOn(page);
+        const blur = () => page.locator('#room-blur').evaluate((element) => getComputedStyle(element).backdropFilter);
+        const sample = () => page.evaluate(() => crtDiagnostics.submitSample({ fps: 35, p95: 40, slow: true }));
+        assert.equal(await blur(), 'blur(5px)');
+        const roomStatus = await page.evaluate(() => roomDebug.status());
+        await sample();
+        assert.equal(await blur(), 'blur(5px)');
+        await sample();
+        assert.equal(await blur(), 'none');
+        assert.equal(await page.evaluate(() => roomDebug.status()), roomStatus);
+        assert.equal(await shellTransform(page), 'none');
+        assert.deepEqual(page.errors, []);
+        await page.context().close();
+    });
+
     await check('3D room: pressing the room steps back, Escape or the monitor returns', async () => {
         const page = await open(browser, { path: FORCED });
         await room3dOn(page);

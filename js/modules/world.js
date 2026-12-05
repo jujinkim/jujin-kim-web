@@ -1,10 +1,10 @@
-import { TUNING as T, COUNT_LADDER, PIXEL_BUDGET, GENOMES, GENE_COUNT } from './config.js?v=20261202.7';
-import { createSim } from './sim.js?v=20261202.7';
-import { createRenderer } from './renderer.js?v=20261202.7';
-import { createInput } from './input.js?v=20261202.7';
-import { sampleText, sampleKnot } from './text-targets.js?v=20261202.7';
-import { createQuality } from './quality.js?v=20261202.7';
-import { decode, evolve, loadState, saveState, clearState, seedPopulation } from './evolution.js?v=20261202.7';
+import { TUNING as T, COUNT_LADDER, PIXEL_BUDGET, GENOMES, GENE_COUNT } from './config.js?v=20261205.1';
+import { createSim } from './sim.js?v=20261205.1';
+import { createRenderer } from './renderer.js?v=20261205.1';
+import { createInput } from './input.js?v=20261205.1';
+import { sampleText, sampleKnot } from './text-targets.js?v=20261205.1';
+import { createQuality } from './quality.js?v=20261205.1';
+import { decode, evolve, loadState, saveState, clearState, seedPopulation } from './evolution.js?v=20261205.1';
 
 // Owns the frame loop and the state machine:
 //

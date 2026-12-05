@@ -1,10 +1,10 @@
-import { createCurvature } from './screen-curvature.js?v=20261202.7';
-import { monitorPerformance } from './display-performance.js?v=20261202.7';
-import { cleanup as stopAnimations, setAnimationResolution } from './animations.js?v=20261202.7';
-import { initDesktopScene } from './desktop-scene.js?v=20261202.7';
-import { runEntrance, cancelEntrance, entranceActive } from './entrance.js?v=20261202.7';
-import { stillRoom } from './room-life.js?v=20261202.7';
-import { room3d } from './room3d.js?v=20261202.7';
+import { createCurvature } from './screen-curvature.js?v=20261205.1';
+import { monitorPerformance } from './display-performance.js?v=20261205.1';
+import { cleanup as stopAnimations, setAnimationResolution } from './animations.js?v=20261205.1';
+import { initDesktopScene } from './desktop-scene.js?v=20261205.1';
+import { runEntrance, cancelEntrance, entranceActive } from './entrance.js?v=20261205.1';
+import { stillRoom } from './room-life.js?v=20261205.1';
+import { room3d } from './room3d.js?v=20261205.1';
 
 // How long a first visit waits in the dark for the 3D room before the CSS
 // room takes the entrance instead.
@@ -90,6 +90,7 @@ export function initCRTEffects() {
         writeSession(VISIT_MODE, 'web1');
     }
     function degrade() {
+        if (room3d.disableBlur()) return;
         stillRoom();
         // The 3D room is the heaviest thing on the page: quiet it, then drop
         // it, before the display itself is degraded.

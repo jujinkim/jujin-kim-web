@@ -11,10 +11,10 @@
 // World units are metres. The origin is the viewport centre on the screen
 // plane, +y is up and +z points at the viewer.
 
-import { BOOK_LINKS } from '../constants.js?v=20261202.7';
-import { currentDaylight, onDaylight } from './daylight.js?v=20261202.7';
+import { BOOK_LINKS } from '../constants.js?v=20261205.1';
+import { currentDaylight, onDaylight } from './daylight.js?v=20261205.1';
 
-const VENDOR = '../vendor/three.min.js?v=20261202.7';
+const VENDOR = '../vendor/three.min.js?v=20261205.1';
 const OFF_KEY = 'room3d-off';
 const SCREEN_HEIGHT = 0.33;
 const CAMERA_DISTANCE = 1.15; // in viewport heights
@@ -563,8 +563,11 @@ function buildMonitor(group, m) {
     span(group, beige, x0 * 0.92, x1 * 0.92, y0 * 0.86, y1 * 0.9, -0.3, BACK);
     span(group, beige, x0 * 0.62, x1 * 0.62, y0 * 0.6, y1 * 0.62, -0.42, -0.3);
     // Stand.
-    span(group, dark, -0.055, 0.055, y0 - stand, y0, -0.17, -0.05);
-    span(group, beige, -gw * 0.3, gw * 0.3, y0 - stand, y0 - stand + 0.014, -0.25, 0.05);
+    const post = [-0.055, 0.055, y0 - stand, y0, -0.17, -0.05];
+    const foot = [-gw * 0.3, gw * 0.3, y0 - stand, y0 - stand + 0.014, -0.25, 0.05];
+    span(group, dark, ...post);
+    span(group, beige, ...foot);
+    S.monitorBlurBounds = [[x0, x1, y0, y1, FRONT, FRONT], post, foot];
     // Chin: vents, dials, power light.
     const cy = (y0 - gh / 2) / 2;
     const size = Math.min(bb, 0.06);
@@ -1185,6 +1188,30 @@ function carryShell(k, zoom) {
     S.carried = true;
 }
 
+function updateRoomBlur() {
+    const { blur, camera, W, H } = S;
+    const origin = S.monitor.position;
+    const solid = 'linear-gradient(#000, #000)';
+    // At rest the camera is axis-aligned. Project the face and both ends of
+    // each stand box to cut their bounds out of the blurred backdrop.
+    const cutouts = S.monitorBlurBounds.map(([x0, x1, y0, y1, z0, z1]) => {
+        const lower = S.rayA.set(x0, y0, z0).add(origin).project(camera);
+        const upper = S.rayB.set(x1, y1, z0).add(origin).project(camera);
+        const nearLower = S.rayD.set(x0, y0, z1).add(origin).project(camera);
+        const nearUpper = S.tmp.set(x1, y1, z1).add(origin).project(camera);
+        const left = Math.floor((1 + Math.min(lower.x, nearLower.x)) * W / 2);
+        const top = Math.floor((1 - Math.max(upper.y, nearUpper.y)) * H / 2);
+        const right = Math.ceil((1 + Math.max(upper.x, nearUpper.x)) * W / 2);
+        const bottom = Math.ceil((1 - Math.min(lower.y, nearLower.y)) * H / 2);
+        return `${solid} ${left}px ${top}px / ${right - left}px ${bottom - top}px no-repeat`;
+    });
+    const mask = `${solid}, ${cutouts.join(', ')}`;
+    if (mask !== S.backgroundMask) {
+        blur.style.setProperty('--room-background-mask', mask);
+        S.backgroundMask = mask;
+    }
+}
+
 // ---------- frame loop ----------
 
 function invalidate() {
@@ -1318,6 +1345,7 @@ function tick(now) {
     const ambientFrame = S.ambient && (S.frame = (S.frame + 1) % 2) === 0;
     if (visible && (S.dirty || busy || ambientFrame)) {
         S.renderer.render(S.scene, S.camera);
+        if (!S.blur.hidden && desktop.matches && k === 1 && !S.terminalProgress) updateRoomBlur();
         S.terminalCloseupDrawn = S.fullscreen.open && S.terminalProgress > TERMINAL_HANDOFF;
         // Present the settled pose on the next frame when ambient draws are off.
         S.dirty = busy && !S.ambient;
@@ -1395,6 +1423,7 @@ function build(canvas, gl) {
 
     S = {
         canvas, renderer, scene, camera, parts, monitor, materials, powerHalo, ambientLight, screenLight, screenSpill, fill,
+        blur: document.getElementById('room-blur'),
         shell: document.getElementById('monitor-shell'),
         glass: document.getElementById('monitor-glass'),
         fullscreen: document.getElementById('terminal-fullscreen'),
@@ -1756,6 +1785,13 @@ export const room3d = {
         return { x: (v.x * 0.5 + 0.5) * S.W, y: (0.5 - v.y * 0.5) * S.H };
     },
 
+    disableBlur() {
+        if (!S || S.blur.hidden || getComputedStyle(S.blur).display === 'none') return false;
+        S.blur.hidden = true;
+        S.blur.style.removeProperty('--room-background-mask');
+        return true;
+    },
+
     // Frames ran slow: stop ambient motion.
     still() {
         if (!S || S.still) return false;
@@ -1817,6 +1853,7 @@ export const room3d = {
         clearInterval(S.cityTimer);
         S.offDaylight();
         S.events.abort();
+        S.blur.style.removeProperty('--room-background-mask');
         S.shell.style.removeProperty('transform');
         S.shell.style.removeProperty('transform-origin');
         S.renderer.dispose();

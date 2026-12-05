@@ -270,6 +270,23 @@ html[data-room3d='on'] body:not([data-display-mode='web1']) #room3d {
     display: block;
     opacity: 1;
 }
+#room-blur {
+    display: none;
+}
+@media screen and (min-width: 1000px) and (min-height: 600px) {
+    @supports (backdrop-filter: blur(5px)) and (mask-composite: subtract) {
+        html[data-room3d='on']:not([data-entrance], [data-room-look], [data-terminal-fullscreen], [data-terminal-motion]) #room-blur:not([hidden]) {
+            display: block;
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            backdrop-filter: blur(5px);
+            mask: var(--room-background-mask, linear-gradient(transparent, transparent));
+            mask-composite: subtract, add, add, add;
+        }
+    }
+}
 /* The model supplies the case, stand and controls; the DOM keeps the screen. */
 html[data-room3d] body:not([data-display-mode='web1']) #monitor-shell {
     background: transparent;
