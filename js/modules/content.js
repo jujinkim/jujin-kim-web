@@ -1,5 +1,5 @@
-import { CONTACT_EMAIL, BOOK_LINKS, PHONE_APPS } from '../constants.js?v=20261212.1';
-import { t } from './i18n.js?v=20261212.1';
+import { CONTACT_EMAIL, BOOK_LINKS, PHONE_APPS } from '../constants.js?v=20261212.2';
+import { t } from './i18n.js?v=20261212.2';
 
 let contentInitialized = false;
 let phoneClockObserved = false;
@@ -385,6 +385,14 @@ function loadTechnologiesSection() {
                 <p class="terminal-muted">  ${t('tech.nexonDesc')}</p>
                 <p>• <strong>${t('tech.mspTitle')}</strong></p>
                 <p class="terminal-muted">  ${t('tech.mspDesc')}</p>
+            </div>
+            <br>
+            <div class="tech-category">
+                <h3>${t('tech.certificationsHeading')}</h3>
+                <p>• <strong>${t('tech.samsungCertTitle')}</strong></p>
+                <p class="terminal-muted">  ${t('tech.samsungCertDesc')}</p>
+                <p>• <strong>${t('tech.externalCertTitle')}</strong></p>
+                <p class="terminal-muted">  ${t('tech.externalCertDesc')}</p>
             </div>
         </div>
     `;

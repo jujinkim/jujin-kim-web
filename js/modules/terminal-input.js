@@ -1,10 +1,10 @@
-import { room3d } from './room3d.js?v=20261212.1';
-import { CONTACT_EMAIL } from '../constants.js?v=20261212.1';
-import { toggleSwarm, toggleSound, swarmGeneration, resetSwarm, swarmPulse } from './animations.js?v=20261212.1';
-import { navigateToSection, sectionIds, activeSection } from './navigation.js?v=20261212.1';
-import { setLamp, roomPulse } from './room-life.js?v=20261212.1';
-import { PHASES, currentDaylight, kstClock, kstToday, phaseTime, setSkyTime, sunEvents } from './daylight.js?v=20261212.1';
-import { SUPPORTED_LANGS, getLang, getLangLabel, setLang, t } from './i18n.js?v=20261212.1';
+import { room3d } from './room3d.js?v=20261212.2';
+import { CONTACT_EMAIL } from '../constants.js?v=20261212.2';
+import { toggleSwarm, toggleSound, swarmGeneration, resetSwarm, swarmPulse } from './animations.js?v=20261212.2';
+import { navigateToSection, sectionIds, activeSection } from './navigation.js?v=20261212.2';
+import { setLamp, roomPulse } from './room-life.js?v=20261212.2';
+import { PHASES, currentDaylight, kstClock, kstToday, phaseTime, setSkyTime, sunEvents } from './daylight.js?v=20261212.2';
+import { SUPPORTED_LANGS, getLang, getLangLabel, setLang, t } from './i18n.js?v=20261212.2';
 
 let currentInput = '';
 let commandHistory = [];
