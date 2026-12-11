@@ -1,4 +1,4 @@
-import { PROFILE_IMAGE_URL } from '../constants.js?v=20261207.1';
+import { PROFILE_IMAGE_URL } from '../constants.js?v=20261211.1';
 
 // Profile picture loader (photo only)
 export function initProfilePicture() {

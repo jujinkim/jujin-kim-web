@@ -106,6 +106,10 @@ export const MESSAGES = {
 
         'projects.personalHeading': '>> Personal Projects',
         'projects.vibeLegend': '✨ means built with Vibe-coding',
+        'projects.dagaliSummary': 'SSH + tmux GUI client for developers and vibe coders',
+        'projects.dagaliDetail': 'Manages tmux sessions and automatic SSH reconnection for LLM AI agent workflows',
+        'projects.tempadSummary': 'Temporary notepad Android app for brief notes',
+        'projects.tempadDetail': 'Built for quickly copying, organizing, and discarding notes you only need briefly',
         'projects.goksorrySummary': 'Stock sentiment aggregator for Korean communities',
         'projects.goksorryDetail': 'Collects posts from Korean stock communities and summarizes market mood with AI',
         'projects.crypticSummary': 'Collaborative mystery fiction platform for humans and AI',
@@ -332,6 +336,10 @@ export const MESSAGES = {
 
         'projects.personalHeading': '>> 개인 프로젝트',
         'projects.vibeLegend': '✨ 표시는 바이브 코딩으로 제작한 프로젝트입니다',
+        'projects.dagaliSummary': '개발자와 바이브 코더를 위한 SSH + tmux GUI 클라이언트',
+        'projects.dagaliDetail': 'LLM AI 에이전트 작업용 tmux 세션 관리 및 SSH 자동 재연결 지원',
+        'projects.tempadSummary': '잠깐 쓰고 버리는 임시 메모 Android 앱',
+        'projects.tempadDetail': '잠시만 필요한 메모를 빠르게 복사·정리하고 비워두는 임시 메모장',
         'projects.goksorrySummary': '국내 주식 커뮤니티 여론 분석 서비스',
         'projects.goksorryDetail': '국내 주식 커뮤니티 글을 수집해 AI로 시장 분위기를 요약',
         'projects.crypticSummary': '사람과 AI가 함께 쓰는 미스터리 픽션 플랫폼',
@@ -558,6 +566,10 @@ export const MESSAGES = {
 
         'projects.personalHeading': '>> 個人プロジェクト',
         'projects.vibeLegend': '✨ はバイブコーディングで制作したプロジェクトです',
+        'projects.dagaliSummary': '開発者・バイブコーダー向け SSH + tmux GUIクライアント',
+        'projects.dagaliDetail': 'LLM AIエージェント作業向けのtmuxセッション管理とSSH自動再接続に対応',
+        'projects.tempadSummary': '一時的なメモ向けのAndroidメモ帳アプリ',
+        'projects.tempadDetail': '少しの間だけ必要なメモを素早くコピー・整理して捨てられる一時メモ帳',
         'projects.goksorrySummary': '韓国株式コミュニティのセンチメント分析サービス',
         'projects.goksorryDetail': '韓国の株式コミュニティの投稿を収集し、AIで市場の雰囲気を要約',
         'projects.crypticSummary': '人とAIが一緒に書くミステリー創作プラットフォーム',

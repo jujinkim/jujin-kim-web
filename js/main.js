@@ -1,13 +1,13 @@
-import { initASCIITitle } from './modules/ascii-art.js?v=20261207.1';
-import { initNavigation } from './modules/navigation.js?v=20261207.1';
-import { initAnimations } from './modules/animations.js?v=20261207.1';
-import { initI18n, setLang } from './modules/i18n.js?v=20261207.1';
-import { initContent } from './modules/content.js?v=20261207.1';
-import { initProfilePicture } from './modules/profile-ascii.js?v=20261207.1';
-import { initTerminalInput } from './modules/terminal-input.js?v=20261207.1';
-import { initCRTEffects } from './modules/crt-effects.js?v=20261207.1';
-import { initRoomLife } from './modules/room-life.js?v=20261207.1';
-import { initSectionReveal } from './modules/section-reveal.js?v=20261207.1';
+import { initASCIITitle } from './modules/ascii-art.js?v=20261211.1';
+import { initNavigation } from './modules/navigation.js?v=20261211.1';
+import { initAnimations } from './modules/animations.js?v=20261211.1';
+import { initI18n, setLang } from './modules/i18n.js?v=20261211.1';
+import { initContent } from './modules/content.js?v=20261211.1';
+import { initProfilePicture } from './modules/profile-ascii.js?v=20261211.1';
+import { initTerminalInput } from './modules/terminal-input.js?v=20261211.1';
+import { initCRTEffects } from './modules/crt-effects.js?v=20261211.1';
+import { initRoomLife } from './modules/room-life.js?v=20261211.1';
+import { initSectionReveal } from './modules/section-reveal.js?v=20261211.1';
 
 // Make functions globally available
 window.setLang = setLang;

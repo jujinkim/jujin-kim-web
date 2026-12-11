@@ -1,5 +1,5 @@
-import { CONTACT_EMAIL, BOOK_LINKS, PHONE_APPS } from '../constants.js?v=20261207.1';
-import { t } from './i18n.js?v=20261207.1';
+import { CONTACT_EMAIL, BOOK_LINKS, PHONE_APPS } from '../constants.js?v=20261211.1';
+import { t } from './i18n.js?v=20261211.1';
 
 let contentInitialized = false;
 let phoneClockObserved = false;
@@ -245,6 +245,21 @@ function loadProjectsSection() {
         <br>
         <h3>${t('projects.personalHeading')}</h3>
         <p class="terminal-muted">  ${t('projects.vibeLegend')}</p>
+        <br>
+        <div class="project">
+            <p>[2026] <strong>✨ DaGaLi</strong></p>
+            <p>      ${t('projects.dagaliSummary')}</p>
+            <p style="color: var(--terminal-dim);">      ${t('projects.dagaliDetail')}</p>
+            <p>      <a href="https://ddal.ggak.life" target="_blank">→ ddal.ggak.life</a></p>
+            <p>      <a href="https://play.google.com/store/apps/details?id=kim.jujin.dglc" target="_blank">→ ${t('projects.playStore')}</a></p>
+        </div>
+        <br>
+        <div class="project">
+            <p>[2026] <strong>✨ Tempad</strong></p>
+            <p>      ${t('projects.tempadSummary')}</p>
+            <p style="color: var(--terminal-dim);">      ${t('projects.tempadDetail')}</p>
+            <p>      <a href="https://play.google.com/store/apps/details?id=kim.jujin.tempad" target="_blank">→ ${t('projects.playStore')}</a></p>
+        </div>
         <br>
         <div class="project">
             <p>[2026] <strong>✨ Goksorry.com</strong></p>
