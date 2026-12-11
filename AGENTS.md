@@ -28,14 +28,12 @@ jujin_kim_web/
 │       ├── world.js, sim.js, evolution.js, renderer.js, shaders.js,
 │       │   input.js, quality.js, text-targets.js, audio.js, config.js   # Swarm internals
 │       ├── daylight.js         # Sun over Suwon: the sky's seven moods, one-minute clock
-│       ├── theme.js            # Theme switching mechanics (light/dark/system)
-│       ├── theme-export.js     # Helper functions for exporting themes
+│       ├── i18n.js             # Korean/English/Japanese localization (ko/en/ja)
 │       ├── content.js          # Main content templates for all sections
 │       ├── terminal-input.js   # Terminal command parser & input logic
 │       └── profile-ascii.js    # Profile picture loader (photo-only)
 ├── img/
 │   ├── ascii-title.svg
-│   ├── ascii-title-light.svg
 │   ├── ascii-title-dark.svg
 │   └── profile.jpg       # Profile picture (JPEG format)
 ├── fonts/
@@ -51,9 +49,8 @@ jujin_kim_web/
 ## Active Focus & Key Behavior
 
 ### 1. Style & Theme Mechanics
-- **Monospace Terminal Aesthetic**: Monospace typography, green accent palette, and customized ASCII styling.
-- **CSS Variables**: Core theme variables (colors, fonts, etc.) are declared in `:root` inside `css/site.css` and adjusted dynamically via `js/modules/theme.js`.
-- **Theme Selection**: Driven by `window.setTheme` (exposed globally in `js/main.js`) and triggered by the footer links.
+- **Monospace Terminal Aesthetic**: Monospace typography, dark green-accent palette, and customized ASCII styling.
+- **CSS Variables**: Core dark-mode theme variables (colors, fonts, etc.) are declared in `:root` and `body.crt-effects-enabled` inside `css/site.css` (dark mode only; no light/system theme switcher).
 
 ### 2. Navigation & Commands
 - **Keyboard Navigation**:
@@ -61,7 +58,7 @@ jujin_kim_web/
   - `ESC`: Return directly to the Home section.
 - **Terminal Input (Home section only)**:
   - Command handling resides in `js/modules/terminal-input.js`.
-  - Supported commands: `help`, `clear`, `about`, `skills`, `contact`, `date`, `ls`, `cd`, `cat`, `open`, `lamp`, `sky`, `pulse`, `theme`, `room`, `perf`, `reboot`, `swarm`, `gen`, `reset`, `sound`.
+  - Supported commands: `help`, `clear`, `about`, `skills`, `contact`, `date`, `ls`, `cd`, `cat`, `open`, `lamp`, `sky`, `pulse`, `lang`, `room`, `perf`, `reboot`, `swarm`, `gen`, `reset`, `sound`.
 
 ### 3. Content & Shared Values
 - **Content Rendering**: All section contents (HTML templates) are rendered dynamically via `load*Section` helpers in `js/modules/content.js`.
@@ -77,7 +74,7 @@ jujin_kim_web/
 3. **Terminal commands** -> adjust command handlers or prompt behaviors in `js/modules/terminal-input.js`.
 4. **Navigation & section switching** -> check `js/modules/navigation.js`.
 5. **Swarm background** -> `js/modules/animations.js` wires it to the screen; tuning lives in `TUNING` in `js/modules/config.js`. The room, monitor and terminal are the base; the swarm is only the screen's background and must stay dim enough that text is easy to read. The owner is an engineer: do not call them an artist in copy.
-6. **Theme behavior** -> update color variables or toggle states in `js/modules/theme.js` (along with `window.setTheme` handling).
+6. **Theme behavior** -> dark-mode-only color variables live in `css/site.css`.
 7. **Visual styling** -> touch only the relevant scoped CSS files (`css/site.css` for main styles, `css/responsive.css` for media queries).
 
 ---
@@ -88,7 +85,7 @@ jujin_kim_web/
 
 - **Compact screens**: Enable curvature only at viewport sizes of at least 1000x600. Smaller viewports use flat CRT with native DOM input/scrolling and no curved-glass shading. Preserve state when crossing the breakpoint.
 
-- **Release caching**: Keep local entrypoints, module imports (including dynamic imports), font URLs, and favicon links on the same `v=20261205.3` release key. Bump the key together for runtime releases.
+- **Release caching**: Keep local entrypoints, module imports (including dynamic imports), font URLs, and favicon links on the same `v=20261207.1` release key. Bump the key together for runtime releases.
 
 - **Vanilla ES6 Modules**: Stick strictly to ES6 modules and template literals. Avoid introducing frameworks, compiler steps, or external build pipelines.
 - **ASCII & Text**: Use ASCII characters unless a file already mixes in Unicode (such as emoji in content templates).

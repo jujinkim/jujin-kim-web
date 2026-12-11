@@ -3,7 +3,7 @@
 // room lights come up. With the CSS room: power on and boot log in a wide shot,
 // then the camera moves in. Any key, press or wheel skips it.
 
-import { room3d } from './room3d.js?v=20261205.3';
+import { room3d } from './room3d.js?v=20261207.1';
 
 const BOOT_AT = 520;
 const LINE_EVERY = 105;
@@ -40,12 +40,11 @@ function bootLines() {
     const now = new Date();
     const stamp = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
     const gl = !!document.createElement('canvas').getContext('webgl2');
-    const theme = document.body.dataset.theme || 'dark';
     const dpr = Math.round((window.devicePixelRatio || 1) * 100) / 100;
     return [
         `JK-CRT  ${stamp}`,
         '',
-        `display   ${window.innerWidth}x${window.innerHeight} @${dpr}x  ${theme}`,
+        `display   ${window.innerWidth}x${window.innerHeight} @${dpr}x  dark`,
         `gpu       ${gl ? 'webgl2 ok' : 'webgl2 unavailable, swarm off'}`,
         `input     ${matchMedia('(pointer: coarse)').matches ? 'touch' : 'pointer + keyboard'}`,
         `storage   ${storageLine()}`,

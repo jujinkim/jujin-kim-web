@@ -1,4 +1,5 @@
 :root {
+    color-scheme: dark;
     --terminal-bg: #0c0d0f;
     --terminal-bg-soft: #111416;
     --terminal-surface: #13181b;
@@ -9,8 +10,8 @@
     --terminal-dim: #2f4a3c;
     --terminal-accent: #5edfb0;
     --terminal-amber: #f4c88a;
-    --terminal-font: 'JetBrains Mono Local', 'JetBrains Mono', 'Consolas', 'Monaco', 'Courier New', monospace;
-    --terminal-display-font: 'JetBrains Mono Local', 'JetBrains Mono', 'Consolas', 'Monaco', 'Courier New', monospace;
+    --terminal-font: 'JetBrains Mono Local', 'JetBrains Mono', 'D2Coding', 'Consolas', 'Monaco', 'Courier New', monospace;
+    --terminal-display-font: 'JetBrains Mono Local', 'JetBrains Mono', 'D2Coding', 'Consolas', 'Monaco', 'Courier New', monospace;
     --border-char: '═';
     --terminal-fixed-header-height: 150px;
     --terminal-fixed-menu-height: 0px;
@@ -28,24 +29,19 @@ html {
     min-height: -webkit-fill-available;
 }
 
-@media (prefers-color-scheme: light) {
-    :root {
-        --terminal-bg: #f6f8f6;
-        --terminal-bg-soft: #edf2ef;
-        --terminal-surface: #eef4f0;
-        --terminal-surface-strong: #e8f0eb;
-        --terminal-fg: #0f241a;
-        --terminal-border: #c3d6c9;
-        --terminal-highlight: #2a8a57;
-        --terminal-dim: #73927f;
-        --terminal-accent: #2f9a64;
-        --terminal-amber: #d4a25a;
-    }
+html[lang='ko'] {
+    --terminal-font: 'JetBrains Mono Local', 'JetBrains Mono', 'D2Coding', 'Noto Sans Mono CJK KR', 'Apple SD Gothic Neo', 'Malgun Gothic', monospace;
+    --terminal-display-font: var(--terminal-font);
+}
+
+html[lang='ja'] {
+    --terminal-font: 'JetBrains Mono Local', 'JetBrains Mono', 'Noto Sans Mono CJK JP', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', 'Meiryo', monospace;
+    --terminal-display-font: var(--terminal-font);
 }
 
 @font-face {
     font-family: 'JetBrains Mono Local';
-    src: url('../fonts/JetBrainsMono-Regular.woff2?v=20261205.3') format('woff2');
+    src: url('../fonts/JetBrainsMono-Regular.woff2?v=20261207.1') format('woff2');
     font-weight: 400;
     font-style: normal;
     font-display: swap;
@@ -572,10 +568,6 @@ body.terminal-open #terminal-toggle {
 }
 
 .terminal-muted {
-    color: var(--terminal-dim);
-}
-
-body[data-theme='dark'] .terminal-muted {
     color: #7aa68e;
 }
 
@@ -609,7 +601,7 @@ body[data-theme='dark'] .terminal-muted {
 }
 
 .keyboard-guide {
-    color: var(--terminal-dim);
+    color: #7aa68e;
 }
 
 .keyboard-guide span {
@@ -619,6 +611,13 @@ body[data-theme='dark'] .terminal-muted {
     margin: 0 2px;
 }
 
+.keyboard-guide .guide-label {
+    background-color: transparent;
+    color: inherit;
+    padding: 0;
+    margin: 0;
+}
+
 .keyboard-guide a {
     color: var(--terminal-fg);
     text-decoration: none;
@@ -626,6 +625,12 @@ body[data-theme='dark'] .terminal-muted {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
+}
+
+.keyboard-guide a[aria-current='true'] {
+    color: var(--terminal-highlight);
+    text-decoration: underline;
+    font-weight: 700;
 }
 
 .keyboard-guide a:hover {
@@ -642,10 +647,6 @@ body[data-theme='dark'] .terminal-muted {
 
 .keyboard-guide a:hover span {
     background-color: var(--terminal-highlight);
-}
-
-body[data-theme='dark'] .keyboard-guide {
-    color: #7aa68e;
 }
 
 .footer-actions {
@@ -696,29 +697,29 @@ body[data-theme='dark'] .keyboard-guide {
     opacity: 1 !important;
 }
 
-body.crt-effects-enabled[data-theme='dark'] {
+body.crt-effects-enabled {
     --terminal-bg: #080f0b;
     --terminal-bg-soft: #0b1410;
     --terminal-fg: #d9f0df;
 }
 
-body.crt-effects-enabled[data-theme='dark'] .ascii-title-img {
+body.crt-effects-enabled .ascii-title-img {
     filter: drop-shadow(0 0 3px rgba(126, 242, 173, 0.48)) drop-shadow(0 0 14px rgba(94, 223, 176, 0.18));
 }
 
-body.crt-effects-enabled[data-theme='dark'] .content-section h2 {
+body.crt-effects-enabled .content-section h2 {
     text-shadow: 0 0 7px rgba(126, 242, 173, 0.25);
 }
 
-body.crt-effects-enabled[data-theme='dark'] .section-content h3 {
+body.crt-effects-enabled .section-content h3 {
     text-shadow: 0 0 7px rgba(244, 200, 138, 0.22);
 }
 
-body.crt-effects-enabled[data-theme='dark'] .menu-item.active {
+body.crt-effects-enabled .menu-item.active {
     box-shadow: 0 0 12px rgba(126, 242, 173, 0.2);
 }
 
-body.crt-effects-enabled[data-theme='dark'] #terminal-container {
+body.crt-effects-enabled #terminal-container {
     box-shadow: 0 0 40px rgba(30, 76, 44, 0.18);
 }
 
@@ -1499,11 +1500,6 @@ body {
 #starfield[hidden] {
     display: none;
 }
-/* Light ink on a dark screen; on the light theme the same light becomes ink. */
-body[data-theme='light'] #starfield {
-    filter: invert(1) hue-rotate(180deg);
-    opacity: 0.45;
-}
 #swarm-gen:not(:empty) {
     margin-right: 0.75em;
     font-variant-numeric: tabular-nums;
@@ -1616,18 +1612,6 @@ html[data-crt-startup='pending'] #crt-viewport {
     }
 }
 body[data-display-mode='web1'] {
-    background: #c0c0c0;
-    --terminal-bg: #eee;
-    --terminal-bg-soft: #eee;
-    --terminal-fg: #111;
-    --terminal-highlight: #111;
-    --terminal-accent: #111;
-    --terminal-dim: #555;
-    --terminal-border: #888;
-    --terminal-font: Arial, Helvetica, sans-serif;
-    --terminal-display-font: Arial, Helvetica, sans-serif;
-}
-body[data-display-mode='web1'][data-theme='dark'] {
     background: #252525;
     --terminal-bg: #292929;
     --terminal-bg-soft: #292929;
@@ -1636,6 +1620,8 @@ body[data-display-mode='web1'][data-theme='dark'] {
     --terminal-accent: #eee;
     --terminal-dim: #bbb;
     --terminal-border: #aaa;
+    --terminal-font: Arial, Helvetica, sans-serif;
+    --terminal-display-font: Arial, Helvetica, sans-serif;
 }
 body[data-display-mode='web1'] #monitor-shell {
     width: 100%;
@@ -1673,16 +1659,10 @@ body[data-display-mode='web1'] #monitor-shell * {
     transition: none !important;
 }
 body[data-display-mode='web1'] a {
-    color: #0000ee !important;
+    color: #9292ff !important;
     text-decoration: underline;
 }
 body[data-display-mode='web1'] a:visited {
-    color: #551a8b !important;
-}
-body[data-display-mode='web1'][data-theme='dark'] a {
-    color: #9292ff !important;
-}
-body[data-display-mode='web1'][data-theme='dark'] a:visited {
     color: #d7a2ff !important;
 }
 body[data-display-mode='web1'] button,

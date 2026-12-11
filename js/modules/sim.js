@@ -1,4 +1,4 @@
-import { TUNING as T, GENOMES, GENE_COUNT } from './config.js?v=20261205.3';
+import { TUNING as T, GENOMES, GENE_COUNT } from './config.js?v=20261207.1';
 
 const MAX_PULSES = 4;
 const TAU = Math.PI * 2;

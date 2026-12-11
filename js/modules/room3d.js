@@ -10,10 +10,10 @@
 // World units are metres. The origin is the viewport centre on the screen
 // plane, +y is up and +z points at the viewer.
 
-import { BOOK_LINKS } from '../constants.js?v=20261205.3';
-import { currentDaylight, onDaylight } from './daylight.js?v=20261205.3';
+import { BOOK_LINKS } from '../constants.js?v=20261207.1';
+import { currentDaylight, onDaylight } from './daylight.js?v=20261207.1';
 
-const VENDOR = '../vendor/three.min.js?v=20261205.3';
+const VENDOR = '../vendor/three.min.js?v=20261207.1';
 const OFF_KEY = 'room3d-off';
 const SCREEN_HEIGHT = 0.33;
 const CAMERA_DISTANCE = 1.15; // in viewport heights
@@ -1448,7 +1448,6 @@ function build(canvas, gl) {
         events: new AbortController()
     };
     const signal = S.events.signal;
-    readTheme();
     applyDaylight(currentDaylight());
     S.offDaylight = onDaylight(applyDaylight);
     layout();
@@ -1466,7 +1465,6 @@ function build(canvas, gl) {
         });
     }, { signal });
     document.addEventListener('visibilitychange', invalidate, { signal });
-    window.addEventListener('theme-changed', () => requestAnimationFrame(readTheme), { signal });
     canvas.addEventListener('webglcontextlost', () => room3d.destroy(), { signal });
     S.cityTimer = setInterval(() => {
         if (!S.ambient) return;
@@ -1572,20 +1570,6 @@ function build(canvas, gl) {
         event.preventDefault();
         event.stopPropagation();
     }, capture);
-}
-
-// The screen lights the room in its own colour: green on the dark theme,
-// near white on the light one.
-function readTheme() {
-    if (!S) return;
-    const match = getComputedStyle(S.glass).backgroundColor.match(/[\d.]+/g) || [0, 0, 0];
-    const luminance = (0.2126 * match[0] + 0.7152 * match[1] + 0.0722 * match[2]) / 255;
-    const light = luminance > 0.5;
-    S.screenLight.color.set(light ? 0xe6efe4 : 0x63e6a4);
-    S.screenSpill.color.copy(S.screenLight.color);
-    S.screenBase = light ? 0.95 : 0.5;
-    S.screenColor.set(light ? 0xd9ddd6 : 0x050607);
-    invalidate();
 }
 
 function endLook() {

@@ -595,8 +595,6 @@ const lastOutput = (page) => page.evaluate(() => document.querySelector('.termin
         assert.match(await lastOutput(page), /Sunrise \d\d:\d\d, sunset \d\d:\d\d/);
         await command(page, 'pulse');
         assert.match(await lastOutput(page), /Pulse sent/);
-        await command(page, 'theme light');
-        assert.equal(await page.evaluate(() => document.body.dataset.theme), 'light');
         await command(page, 'help');
         assert.match(await lastOutput(page), /reboot/);
         await page.keyboard.type('LS');

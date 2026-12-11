@@ -1,16 +1,16 @@
-import { initASCIITitle } from './modules/ascii-art.js?v=20261205.3';
-import { initNavigation } from './modules/navigation.js?v=20261205.3';
-import { initAnimations } from './modules/animations.js?v=20261205.3';
-import { initTheme, setTheme } from './modules/theme.js?v=20261205.3';
-import { initContent } from './modules/content.js?v=20261205.3';
-import { initProfilePicture } from './modules/profile-ascii.js?v=20261205.3';
-import { initTerminalInput } from './modules/terminal-input.js?v=20261205.3';
-import { initCRTEffects } from './modules/crt-effects.js?v=20261205.3';
-import { initRoomLife } from './modules/room-life.js?v=20261205.3';
-import { initSectionReveal } from './modules/section-reveal.js?v=20261205.3';
+import { initASCIITitle } from './modules/ascii-art.js?v=20261207.1';
+import { initNavigation } from './modules/navigation.js?v=20261207.1';
+import { initAnimations } from './modules/animations.js?v=20261207.1';
+import { initI18n, setLang } from './modules/i18n.js?v=20261207.1';
+import { initContent } from './modules/content.js?v=20261207.1';
+import { initProfilePicture } from './modules/profile-ascii.js?v=20261207.1';
+import { initTerminalInput } from './modules/terminal-input.js?v=20261207.1';
+import { initCRTEffects } from './modules/crt-effects.js?v=20261207.1';
+import { initRoomLife } from './modules/room-life.js?v=20261207.1';
+import { initSectionReveal } from './modules/section-reveal.js?v=20261207.1';
 
 // Make functions globally available
-window.setTheme = setTheme;
+window.setLang = setLang;
 
 function updateFixedChromeOffsets() {
     const footer = document.getElementById('terminal-footer');
@@ -26,7 +26,7 @@ function scheduleFixedChromeOffsetUpdate() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-    initTheme();
+    initI18n();
     initASCIITitle();
     initContent();
     initSectionReveal();

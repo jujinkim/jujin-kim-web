@@ -66,13 +66,6 @@
     transform: translateZ(0);
 }
 
-body[data-theme='light'] #crt-screen {
-    --crt-grain-opacity: 0.025;
-    --crt-line-opacity: 0.04;
-    --crt-frame-color: rgba(50, 80, 60, 0.15);
-    --crt-sweep-opacity: 0.12;
-}
-
 #crt-screen.is-disabled {
     display: none;
 }
@@ -86,10 +79,6 @@ body[data-theme='light'] #crt-screen {
 .crt-glass {
     /* Cache the glass shading instead of repainting viewport-sized blurred shadows. */
     background: url('../img/crt-glass-dark.png') center / 100% 100% no-repeat;
-}
-
-body[data-theme='light'] .crt-glass {
-    background-image: url('../img/crt-glass-light.png');
 }
 
 .crt-glass::before {

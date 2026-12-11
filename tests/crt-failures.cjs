@@ -49,13 +49,13 @@ const url = (process.env.CRT_BASE_URL || 'http://127.0.0.1:8000/') + '?crt-previ
         });
         await p.goto(url, { waitUntil: 'domcontentloaded' });
         await p.waitForFunction(() => crtDiagnostics.mode === 'curved');
-        await p.evaluate(() => setTheme('light'));
+        await p.evaluate(() => setLang('ko'));
         check(
             'blocked storage stays usable',
             await p.evaluate(
                 () =>
                     !document.querySelector('.power-on') &&
-                    document.body.dataset.theme === 'light' &&
+                    document.documentElement.lang === 'ko' &&
                     document.querySelector('#home').innerText.includes('Jujin')
             )
         );
@@ -184,13 +184,10 @@ const url = (process.env.CRT_BASE_URL || 'http://127.0.0.1:8000/') + '?crt-previ
             )
         );
         await p.locator('[data-section=projects]').click();
-        await p.evaluate(() => setTheme('dark'));
         check(
-            'WebKit navigation and theme',
+            'WebKit navigation',
             await p.evaluate(
-                () =>
-                    document.querySelector('.menu-item.active').dataset.section === 'projects' &&
-                    document.body.dataset.theme === 'dark'
+                () => document.querySelector('.menu-item.active').dataset.section === 'projects'
             )
         );
         await p.screenshot({ path: '/tmp/jujin-crt-results/webkit-flat.png' });

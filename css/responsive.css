@@ -203,6 +203,11 @@
         margin: 0 1px;
     }
 
+    .keyboard-guide .guide-label {
+        padding: 0;
+        margin: 0;
+    }
+
     .content-section {
         padding: 10px;
     }

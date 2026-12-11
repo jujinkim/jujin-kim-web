@@ -623,12 +623,6 @@ export function createCurvature(viewport, onFailure) {
             },
             { capture: true, passive: true }
         );
-        listen(window, 'theme-changed', () => {
-            layers.forEach((layer) => {
-                layer.dirty = true;
-            });
-            request();
-        });
         function invalidate(element) {
             if (!element) return;
             const owner = element.closest('[drawable]');

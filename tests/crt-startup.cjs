@@ -128,7 +128,7 @@ async function holdModules(page) {
         page = await pageFor(browser, { colorScheme: 'light' });
         const releaseLight = await holdModules(page);
         check(
-            'light theme starts with a dark hidden screen',
+            'light OS scheme starts with a dark hidden screen',
             await page.evaluate(
                 () =>
                     getComputedStyle(document.querySelector('#monitor-glass')).backgroundColor ===
@@ -139,7 +139,7 @@ async function holdModules(page) {
         releaseLight();
         await page.waitForFunction(() => document.querySelector('.power-on'));
         check(
-            'light power animation retains a dark backdrop',
+            'light OS scheme power animation retains a dark backdrop',
             await page.evaluate(
                 () =>
                     getComputedStyle(document.querySelector('#monitor-glass')).backgroundColor ===
@@ -150,11 +150,11 @@ async function holdModules(page) {
             () => window.crtDiagnostics?.mode === 'flat' && crtDiagnostics.reason === 'compact-viewport' && !document.querySelector('.power-on')
         );
         check(
-            'light theme restores after power completes',
+            'light OS scheme stays dark after power completes',
             await page.evaluate(
                 () =>
                     getComputedStyle(document.querySelector('#monitor-glass')).backgroundColor ===
-                    'rgb(246, 248, 246)'
+                    'rgb(8, 15, 11)'
             )
         );
         await page.close();

@@ -1,10 +1,10 @@
-import { room3d } from './room3d.js?v=20261205.3';
-import { CONTACT_EMAIL } from '../constants.js?v=20261205.3';
-import { toggleSwarm, toggleSound, swarmGeneration, resetSwarm, swarmPulse } from './animations.js?v=20261205.3';
-import { navigateToSection, sectionIds, activeSection } from './navigation.js?v=20261205.3';
-import { setLamp, roomPulse } from './room-life.js?v=20261205.3';
-import { PHASES, currentDaylight, kstClock, kstToday, phaseTime, setSkyTime, sunEvents } from './daylight.js?v=20261205.3';
-import { setTheme } from './theme.js?v=20261205.3';
+import { room3d } from './room3d.js?v=20261207.1';
+import { CONTACT_EMAIL } from '../constants.js?v=20261207.1';
+import { toggleSwarm, toggleSound, swarmGeneration, resetSwarm, swarmPulse } from './animations.js?v=20261207.1';
+import { navigateToSection, sectionIds, activeSection } from './navigation.js?v=20261207.1';
+import { setLamp, roomPulse } from './room-life.js?v=20261207.1';
+import { PHASES, currentDaylight, kstClock, kstToday, phaseTime, setSkyTime, sunEvents } from './daylight.js?v=20261207.1';
+import { SUPPORTED_LANGS, getLang, getLangLabel, setLang, t } from './i18n.js?v=20261207.1';
 
 let currentInput = '';
 let commandHistory = [];
@@ -47,7 +47,7 @@ function disableMobileTerminalUI() {
     document.removeEventListener('keydown', handleTerminalInput);
 }
 
-// name -> { help, run(args) -> text | null }. help lists them in this order.
+// name -> { help: string | () => string, run(args) -> text | null }. help lists them in this order.
 const commands = new Map();
 
 export function registerCommand(name, help, run) {
@@ -64,86 +64,103 @@ function sectionFor(arg) {
 
 function go(command, arg) {
     const target = sectionFor(arg);
-    if (!target) return `${command}: no such file or directory: ${arg}`;
-    if (target === activeSection()) return `already in ~/${target}`;
+    if (!target) return t('cmd.noSuchFile', { command, arg });
+    if (target === activeSection()) return t('cmd.alreadyIn', { target });
     navigateToSection(target);
     return null;
 }
 
-registerCommand('help', 'Show this help message', () => {
+registerCommand('help', () => t('cmd.help.help'), () => {
     const width = Math.max(...[...commands.keys()].map((name) => name.length));
-    const rows = [...commands].map(([name, { help }]) => `  ${name.padEnd(width)}  ${help}`);
-    return `Available commands:\n${rows.join('\n')}\n\nUse 1~4 to navigate menu\nPress / or the Terminal button to toggle`;
+    const rows = [...commands].map(([name, { help }]) => `  ${name.padEnd(width)}  ${typeof help === 'function' ? help() : help}`);
+    return `${t('cmd.helpHeader')}\n${rows.join('\n')}\n\n${t('cmd.helpFooter')}`;
 });
-registerCommand('ls', 'List sections', () => sectionIds().map((id) => `${id}/`).join('  '));
-registerCommand('cd', 'Go to a section: cd projects', (args) => go('cd', args[0]));
-registerCommand('cat', 'Print a section: cat about.md', (args) => go('cat', args[0]));
-registerCommand('open', 'Same as cd', (args) => go('open', args[0]));
-registerCommand('about', 'Go to About & Career', () => go('cd', 'about'));
-registerCommand('skills', 'Go to Projects & Skills', () => go('cd', 'projects'));
+registerCommand('ls', () => t('cmd.help.ls'), () => sectionIds().map((id) => `${id}/`).join('  '));
+registerCommand('cd', () => t('cmd.help.cd'), (args) => go('cd', args[0]));
+registerCommand('cat', () => t('cmd.help.cat'), (args) => go('cat', args[0]));
+registerCommand('open', () => t('cmd.help.open'), (args) => go('open', args[0]));
+registerCommand('about', () => t('cmd.help.about'), () => go('cd', 'about'));
+registerCommand('skills', () => t('cmd.help.skills'), () => go('cd', 'projects'));
 registerCommand(
     'contact',
-    'Show contact information',
-    () => `Contact Information:\nEmail: ${CONTACT_EMAIL}\nGitHub: github.com/jujinkim\nLinkedIn: linkedin.com/in/jujinkim`
+    () => t('cmd.help.contact'),
+    () => t('cmd.contact', { email: CONTACT_EMAIL })
 );
-registerCommand('date', 'Show current date and time', () => new Date().toString());
-registerCommand('lamp', 'Desk lamp: lamp [on|off]', (args) => {
+registerCommand('date', () => t('cmd.help.date'), () => new Date().toString());
+registerCommand('lamp', () => t('cmd.help.lamp'), (args) => {
     const on = setLamp(args[0] === 'on' ? true : args[0] === 'off' ? false : undefined);
-    return `Lamp ${on ? 'on' : 'off'}`;
+    return t(on ? 'cmd.lampOn' : 'cmd.lampOff');
 });
-registerCommand('sky', `Sky over Suwon: sky [HH:MM|${PHASES.join('|')}|now]`, (args) => {
+registerCommand('sky', () => t('cmd.help.sky', { phases: PHASES.join('|') }), (args) => {
     const arg = (args[0] || '').toLowerCase();
     const clock = /^(\d{1,2}):(\d{2})$/.exec(arg);
     if (clock && +clock[1] < 24 && +clock[2] < 60) setSkyTime(kstToday(+clock[1], +clock[2]));
     else if (PHASES.includes(arg)) setSkyTime(phaseTime(arg, Date.now()));
     else if (arg === 'now') setSkyTime(null);
-    else if (arg) return `Usage: sky [HH:MM|${PHASES.join('|')}|now]`;
+    else if (arg) return t('cmd.skyUsage', { phases: PHASES.join('|') });
     const day = currentDaylight();
     const events = sunEvents(day.ms);
-    return `Suwon ${kstClock(day.ms)} KST: ${day.phase}${arg && arg !== 'now' ? ' (held; sky now to release)' : ''}\nSunrise ${kstClock(events.sunrise)}, sunset ${kstClock(events.sunset)}`;
+    return t('cmd.skyStatus', {
+        time: kstClock(day.ms),
+        phase: t(`sky.${day.phase}`),
+        held: arg && arg !== 'now' ? t('cmd.skyHeld') : '',
+        sunrise: kstClock(events.sunrise),
+        sunset: kstClock(events.sunset)
+    });
 });
-registerCommand('perf', 'Show frame timing and the state of the 3D room', () => {
+registerCommand('perf', () => t('cmd.help.perf'), () => {
     const d = window.crtDiagnostics;
     const frames = (d?.samples || []).slice(-4).map((s) => `${s.fps.toFixed(0)}fps p95 ${s.p95.toFixed(0)}ms${s.slow ? ' slow' : ''}`);
-    return `${room3d.status()}\nDisplay: ${d?.mode || 'unknown'}${d?.reason ? ` (${d.reason})` : ''}, ${innerWidth}x${innerHeight} @${devicePixelRatio}x\nFrames while interacting: ${frames.join(' | ') || 'no samples yet'}`;
+    return t('cmd.perf', {
+        roomStatus: room3d.status(),
+        mode: d?.mode || 'unknown',
+        reason: d?.reason ? ` (${d.reason})` : '',
+        width: innerWidth,
+        height: innerHeight,
+        dpr: devicePixelRatio,
+        frames: frames.join(' | ') || t('cmd.perfNoSamples')
+    });
 });
-registerCommand('room', 'Look around the room (drag, scroll; click the monitor or Esc returns). room window|console|phone|books: look closer. room on: restart the 3D room', (args) => {
+registerCommand('room', () => t('cmd.help.room'), (args) => {
     if (args[0] === 'on') {
         room3d.retry();
-        return 'Restarting the 3D room...';
+        return t('cmd.roomRestart');
     }
-    if (!room3d.ready) return 'The 3D room is off in this tab. Type "room on" to try again, "perf" to see why.';
-    if (!room3d.look(true)) return 'Not available in this display mode';
-    if (args[0]) return room3d.focus(args[0]) ? `Looking at the ${args[0]}. Esc steps back.` : `room: nothing called ${args[0]} (try window, console, phone or books)`;
-    return 'Looking at the room. Drag to look around, scroll to zoom. Click the monitor or press Esc to return; click what glows to look closer.';
+    if (!room3d.ready) return t('cmd.roomOff');
+    if (!room3d.look(true)) return t('cmd.roomUnavailable');
+    if (args[0]) return room3d.focus(args[0]) ? t('cmd.roomFocus', { target: args[0] }) : t('cmd.roomUnknown', { target: args[0] });
+    return t('cmd.roomLook');
 });
-registerCommand('pulse', 'Send a pulse through the swarm', () => {
+registerCommand('pulse', () => t('cmd.help.pulse'), () => {
     roomPulse();
-    return swarmPulse() ? 'Pulse sent. Struck particles return from the edge.' : 'Swarm is not running';
+    return swarmPulse() ? t('cmd.pulseSent') : t('cmd.swarmOff');
 });
-registerCommand('theme', 'Screen theme: theme light|dark|system', (args) => {
-    if (!['light', 'dark', 'system'].includes(args[0])) return 'usage: theme light|dark|system';
-    setTheme(args[0]);
-    return `Theme ${args[0]}`;
+registerCommand('lang', () => t('cmd.help.lang'), (args) => {
+    const next = (args[0] || '').toLowerCase();
+    if (!SUPPORTED_LANGS.includes(next)) {
+        return t('cmd.langUsage', { current: `${getLang()} (${getLangLabel()})` });
+    }
+    setLang(next);
+    return t('cmd.langSet', { label: getLangLabel(next) });
 });
-registerCommand('swarm', 'Toggle the particle swarm behind the text', () => `Swarm ${toggleSwarm() ? 'enabled' : 'disabled'}`);
-registerCommand('gen', "Show the swarm's current generation", () => {
+registerCommand('swarm', () => t('cmd.help.swarm'), () => t(toggleSwarm() ? 'cmd.swarmOn' : 'cmd.swarmDisabled'));
+registerCommand('gen', () => t('cmd.help.gen'), () => {
     const gen = swarmGeneration();
-    return gen === null ? 'Swarm is not running' : `Generation ${gen}. It evolves while you move the pointer.`;
+    return gen === null ? t('cmd.swarmOff') : t('cmd.gen', { gen });
 });
-registerCommand('reset', "Restart the swarm's lineage", () =>
-    resetSwarm() ? 'Lineage reset to generation 0' : 'Swarm is not running'
+registerCommand('reset', () => t('cmd.help.reset'), () =>
+    resetSwarm() ? t('cmd.reset') : t('cmd.swarmOff')
 );
-registerCommand('sound', 'Toggle sound', () => {
+registerCommand('sound', () => t('cmd.help.sound'), () => {
     const on = toggleSound();
-    return on === null ? 'Swarm is not running' : `Sound ${on ? 'on' : 'off'}`;
+    return on === null ? t('cmd.swarmOff') : t(on ? 'cmd.soundOn' : 'cmd.soundOff');
 });
-registerCommand('reboot', 'Power-cycle the monitor', () => {
+registerCommand('reboot', () => t('cmd.help.reboot'), () => {
     toggleTerminal(false);
     window.dispatchEvent(new CustomEvent('reboot-requested'));
     return null;
 });
-registerCommand('clear', 'Clear terminal output', () => {
+registerCommand('clear', () => t('cmd.help.clear'), () => {
     if (outputDiv) outputDiv.innerHTML = '';
     return null;
 });
@@ -295,7 +312,7 @@ function processCommand() {
         result = commands.get(cmd).run(args);
         window.dispatchEvent(new CustomEvent('terminal-command', { detail: { name: cmd } }));
     } else {
-        result = `Command not found: ${cmd}. Type 'help' for available commands.`;
+        result = t('cmd.notFound', { cmd });
     }
 
     // Add result to output

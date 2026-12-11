@@ -5,6 +5,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <title>Jujin Kim - Software Engineer</title>
         <meta name="description" content="Personal portfolio of Jujin Kim, Software Engineer" />
+        <meta name="color-scheme" content="dark" />
         <script>
             (() => {
                 try {
@@ -34,35 +35,35 @@
                 } catch {}
             })();
         </script>
-        <link rel="icon" type="image/svg+xml" href="favicon.svg?v=20261205.3" />
-        <link rel="alternate icon" href="favicon.ico?v=20261205.3" />
-        <link rel="stylesheet" href="css/reset.css?v=20261205.3" />
-        <link rel="stylesheet" href="css/site.css?v=20261205.3" />
-        <link rel="stylesheet" href="css/animations.css?v=20261205.3" />
-        <link rel="stylesheet" href="css/modal.css?v=20261205.3" />
-        <link rel="stylesheet" href="css/responsive.css?v=20261205.3" />
-        <link rel="stylesheet" href="css/scene-motion.css?v=20261205.3" />
+        <link rel="icon" type="image/svg+xml" href="favicon.svg?v=20261207.1" />
+        <link rel="alternate icon" href="favicon.ico?v=20261207.1" />
+        <link rel="stylesheet" href="css/reset.css?v=20261207.1" />
+        <link rel="stylesheet" href="css/site.css?v=20261207.1" />
+        <link rel="stylesheet" href="css/animations.css?v=20261207.1" />
+        <link rel="stylesheet" href="css/modal.css?v=20261207.1" />
+        <link rel="stylesheet" href="css/responsive.css?v=20261207.1" />
+        <link rel="stylesheet" href="css/scene-motion.css?v=20261207.1" />
     </head>
     <body class="crt-effects-enabled">
         <canvas id="room3d" aria-hidden="true"></canvas>
         <div id="room-blur" aria-hidden="true"></div>
-        <button id="room-open" type="button" aria-label="Look around the room">[ room ]</button>
+        <button id="room-open" type="button" aria-label="Look around the room" data-i18n="room.open" data-i18n-aria="room.openAria">[ room ]</button>
         <div id="room-hint" aria-hidden="true">
-            <span class="hint-room hint-mouse">drag: look around | scroll: zoom | click the monitor to read | click what glows: look closer</span>
-            <span class="hint-room hint-touch">drag: look around | pinch: zoom | tap the monitor to read | tap what glows: look closer</span>
-            <span class="hint-focus hint-mouse">esc or [ back ]: return to the room</span>
-            <span class="hint-focus hint-touch">[ back ]: return to the room</span>
+            <span class="hint-room hint-mouse" data-i18n="room.hintMouse">drag: look around | scroll: zoom | click the monitor to read | click what glows: look closer</span>
+            <span class="hint-room hint-touch" data-i18n="room.hintTouch">drag: look around | pinch: zoom | tap the monitor to read | tap what glows: look closer</span>
+            <span class="hint-focus hint-mouse" data-i18n="room.hintFocusMouse">esc or [ back ]: return to the room</span>
+            <span class="hint-focus hint-touch" data-i18n="room.hintFocusTouch">[ back ]: return to the room</span>
         </div>
         <!-- Shown when the camera is up close to something in the 3D room. -->
         <div id="room-focus">
-            <button id="focus-back" type="button">[ back ]</button>
+            <button id="focus-back" type="button" data-i18n="room.back">[ back ]</button>
             <!-- TODO: implement the handheld's two screens. -->
             <div id="focus-console-top" class="focus-lcd">TODO: implement</div>
             <div id="focus-console-bottom" class="focus-lcd">TODO: implement</div>
             <div id="focus-phone" class="focus-lcd"></div>
             <div id="focus-book-label" aria-hidden="true"></div>
             <p id="focus-drink"><span lang="ko">지나친 음주는 건강에 해롭습니다. <small>난 알고 마시지만.</small></span><span lang="ja">お酒は楽しく適量を。<small>適量は知らないけど。</small></span><span lang="en">Please drink responsibly. <small>Not that I do.</small></span></p>
-            <nav id="focus-books" aria-label="Books on the shelf"></nav>
+            <nav id="focus-books" aria-label="Books on the shelf" data-i18n-aria="room.booksAria"></nav>
         </div>
         <div id="room-scene" aria-hidden="true" inert>
             <div class="room-backdrop">
@@ -123,19 +124,19 @@
                         <div id="terminal-container">
                             <header id="terminal-header">
                                 <pre id="ascii-title">JUJIN KIM</pre>
-                                <nav id="terminal-menu" role="navigation" aria-label="Main navigation">
+                                <nav id="terminal-menu" role="navigation" aria-label="Main navigation" data-i18n-aria="nav.aria">
                                     <div class="menu-border">
                                         <ul class="menu-list">
                                             <li>
-                                                <a class="menu-item" data-section="home" href="#home">Home</a>
+                                                <a class="menu-item" data-section="home" href="#home" data-i18n="nav.home">Home</a>
                                             </li>
                                             <li>
-                                                <a class="menu-item" data-section="about" href="#about"
+                                                <a class="menu-item" data-section="about" href="#about" data-i18n="nav.about"
                                                     >About &amp; Career</a
                                                 >
                                             </li>
                                             <li>
-                                                <a class="menu-item" data-section="projects" href="#projects"
+                                                <a class="menu-item" data-section="projects" href="#projects" data-i18n="nav.projects"
                                                     >Projects &amp; Skills</a
                                                 >
                                             </li>
@@ -144,7 +145,9 @@
                                                     class="menu-item"
                                                     data-section="technologies"
                                                     href="#technologies"
-                                                    aria-label="Tech &amp; Experiences"
+                                                    aria-label="Tech &amp; Experience"
+                                                    data-i18n="nav.technologies"
+                                                    data-i18n-aria="nav.technologiesAria"
                                                     >Tech &amp; Exp.</a
                                                 >
                                             </li>
@@ -153,14 +156,13 @@
                                 </nav>
                             </header>
 
-                            <main id="terminal-content" tabindex="0" aria-label="Portfolio content">
+                            <main id="terminal-content" tabindex="0" aria-label="Portfolio content" data-i18n-aria="section.mainAria">
                                 <div class="content-border">
                                     <section id="home" class="content-section">
-                                        <h2>&gt; Welcome</h2>
+                                        <h2 data-i18n="section.homeTitle">&gt; Welcome</h2>
                                         <div class="section-content">
                                             <p>
-                                                Jujin Kim — Software Engineer. App development, game development,
-                                                and software engineering.
+                                                Jujin Kim - Software Engineer. Android apps, games, and side projects.
                                             </p>
                                             <p>
                                                 <a href="mailto:jk@jujin.kim">jk@jujin.kim</a> ·
@@ -170,27 +172,26 @@
                                     </section>
 
                                     <section id="about" class="content-section">
-                                        <h2>&gt; About &amp; Career</h2>
+                                        <h2 data-i18n="section.aboutTitle">&gt; About &amp; Career</h2>
                                         <div class="section-content">
                                             <p>
-                                                Welcome to my terminal. I'm a software engineer passionate about
-                                                creating elegant solutions to complex problems.
+                                                Software engineer based in Suwon, building Android apps and side projects.
                                             </p>
                                         </div>
                                     </section>
 
                                     <section id="projects" class="content-section">
-                                        <h2>&gt; Projects &amp; Skills</h2>
+                                        <h2 data-i18n="section.projectsTitle">&gt; Projects &amp; Skills</h2>
                                         <div class="section-content">
                                             <p>
-                                                Explore my projects and source code on
+                                                Projects and source code on
                                                 <a href="https://github.com/jujinkim">GitHub</a>.
                                             </p>
                                         </div>
                                     </section>
 
                                     <section id="technologies" class="content-section">
-                                        <h2>&gt; Tech &amp; Experiences</h2>
+                                        <h2 data-i18n="section.technologiesTitle">&gt; Tech &amp; Experience</h2>
                                         <div class="section-content">
                                             <p>Experience areas: mobile apps, games, and AI.</p>
                                         </div>
@@ -201,33 +202,36 @@
                             <footer id="terminal-footer">
                                 <div class="footer-content">
                                     <div class="keyboard-guide">
-                                        <span class="quick-menu-hint"><span>1~4</span> Quick Menu |</span>
-                                        <output id="swarm-gen" title="Swarm generation. Type gen in the terminal."></output>
-                                        Theme:
+                                        <span class="quick-menu-hint"><span>1~4</span> <span class="guide-label" data-i18n="footer.quickMenu">Quick Menu</span> |</span>
+                                        <output id="swarm-gen" title="Swarm generation. Type gen in the terminal." data-i18n-title="footer.swarmTitle"></output>
+                                        <span class="guide-label" data-i18n="footer.langLabel">Lang:</span>
                                         <a
                                             href="#"
+                                            data-lang-option="ko"
                                             onclick="
                                                 event.preventDefault();
-                                                window.setTheme('light');
+                                                window.setLang('ko');
                                                 return false;
                                             "
-                                            >Light</a
+                                            >KO</a
                                         >/<a
                                             href="#"
+                                            data-lang-option="en"
                                             onclick="
                                                 event.preventDefault();
-                                                window.setTheme('dark');
+                                                window.setLang('en');
                                                 return false;
                                             "
-                                            >Dark</a
+                                            >EN</a
                                         >/<a
                                             href="#"
+                                            data-lang-option="ja"
                                             onclick="
                                                 event.preventDefault();
-                                                window.setTheme('system');
+                                                window.setLang('ja');
                                                 return false;
                                             "
-                                            >System</a
+                                            >JA</a
                                         >
                                     </div>
                                     <div class="footer-actions">
@@ -237,6 +241,7 @@
                                             aria-controls="terminal-panel"
                                             aria-expanded="false"
                                             aria-label="Toggle terminal"
+                                            data-i18n-aria="footer.terminalToggleAria"
                                         >
                                             &gt;_
                                         </button>
@@ -246,8 +251,8 @@
                         </div>
                         <div id="terminal-panel" aria-hidden="true">
                             <div class="terminal-panel-header">
-                                <span>Terminal</span>
-                                <button class="terminal-panel-close" type="button" aria-label="Close terminal">
+                                <span data-i18n="terminal.title">Terminal</span>
+                                <button class="terminal-panel-close" type="button" aria-label="Close terminal" data-i18n="terminal.close" data-i18n-aria="terminal.closeAria">
                                     Close
                                 </button>
                             </div>
@@ -257,7 +262,7 @@
                                     <span class="terminal-prompt">&gt;</span>
                                     <span class="terminal-input"></span>
                                     <span class="cursor-blink">█</span>
-                                    <span class="terminal-placeholder">(type "help" for commands)</span>
+                                    <span class="terminal-placeholder" data-i18n="terminal.placeholder">(type "help" for commands)</span>
                                 </div>
                             </div>
                         </div>
@@ -275,14 +280,14 @@
                     <span class="screen-corner screen-corner-tr" aria-hidden="true"></span>
                     <span class="screen-corner screen-corner-br" aria-hidden="true"></span>
                     <span class="screen-corner screen-corner-bl" aria-hidden="true"></span>
-                    <button id="terminal-expand" type="button" aria-label="Open terminal" aria-haspopup="dialog" aria-controls="terminal-fullscreen" hidden>
-                        <span>Open terminal</span>
+                    <button id="terminal-expand" type="button" aria-label="Open terminal" data-i18n-aria="room.expand" aria-haspopup="dialog" aria-controls="terminal-fullscreen" hidden>
+                        <span data-i18n="room.expand">Open terminal</span>
                     </button>
                 </div>
-                <dialog id="terminal-fullscreen" aria-label="Portfolio terminal">
+                <dialog id="terminal-fullscreen" aria-label="Portfolio terminal" data-i18n-aria="room.fullscreenAria">
                     <div id="terminal-fullscreen-panel">
                         <div id="terminal-fullscreen-screen"></div>
-                        <a id="terminal-return" href="#room">Back to the room</a>
+                        <a id="terminal-return" href="#room" data-i18n="room.return">Back to the room</a>
                     </div>
                 </dialog>
                 <div class="monitor-chin" aria-hidden="true">
@@ -297,6 +302,6 @@
                 </div>
             </div>
         </div>
-        <script type="module" src="js/main.js?v=20261205.3"></script>
+        <script type="module" src="js/main.js?v=20261207.1"></script>
     </body>
 </html>

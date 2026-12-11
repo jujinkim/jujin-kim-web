@@ -1,4 +1,8 @@
-import { CONTACT_EMAIL, BOOK_LINKS, PHONE_APPS } from '../constants.js?v=20261205.3';
+import { CONTACT_EMAIL, BOOK_LINKS, PHONE_APPS } from '../constants.js?v=20261207.1';
+import { t } from './i18n.js?v=20261207.1';
+
+let contentInitialized = false;
+let phoneClockObserved = false;
 
 function calculateAge() {
     const birthDate = new Date(1992, 9, 20); // October 20, 1992 (month is 0-indexed)
@@ -47,12 +51,25 @@ function calculateExperienceYears() {
     return years;
 }
 
-export function initContent() {
+function renderAllSections() {
+    const scroller = document.getElementById('terminal-content');
+    const savedScroll = scroller ? scroller.scrollTop : 0;
+
     loadHomeSection();
     loadAboutSection();
     loadProjectsSection();
     loadTechnologiesSection();
     loadRoomFocus();
+
+    if (scroller) scroller.scrollTop = savedScroll;
+}
+
+export function initContent() {
+    renderAllSections();
+    if (!contentInitialized) {
+        contentInitialized = true;
+        window.addEventListener('lang-changed', renderAllSections);
+    }
 }
 
 // The 3D room's close-ups. The books on the shelf are links; the same links
@@ -72,24 +89,33 @@ const APP_ICONS = {
     naverblog: `<rect width="56" height="56" rx="14" fill="#03c75a"/><path d="M13 14h30a4 4 0 0 1 4 4v15a4 4 0 0 1-4 4H32l-4 5-4-5H13a4 4 0 0 1-4-4V18a4 4 0 0 1 4-4z" fill="#fff"/><text x="28" y="30" text-anchor="middle" font-size="13" font-weight="800" fill="#03c75a">blog</text>`
 };
 
+function updatePhoneClock() {
+    const phone = document.getElementById('focus-phone');
+    if (!phone) return;
+    const now = getKstTime();
+    phone.querySelectorAll('.phone-time').forEach((el) => (el.textContent = now));
+}
+
 // The home screen of the phone on the desk: the clock in Suwon and the apps.
 function loadPhoneHome() {
     const phone = document.getElementById('focus-phone');
     if (!phone) return;
     phone.innerHTML = `
         <div class="phone-status"><span class="phone-time"></span><i class="phone-lens"></i><span class="phone-battery"><i></i></span></div>
-        <div class="phone-clock"><span class="phone-time"></span><small>Suwon</small></div>
-        <nav class="phone-apps" aria-label="Apps on the phone">${PHONE_APPS.map(
+        <div class="phone-clock"><span class="phone-time"></span><small>${t('room.phoneCity')}</small></div>
+        <nav class="phone-apps" aria-label="${t('room.phoneAppsAria')}">${PHONE_APPS.map(
             ({ icon, title, url }) => `<a href="${url}" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 56 56" aria-hidden="true">${APP_ICONS[icon]}</svg><span>${title}</span></a>`
         ).join('')}</nav>
         <i class="phone-bar"></i>`;
-    const clock = () => phone.querySelectorAll('.phone-time').forEach((el) => (el.textContent = getKstTime()));
-    clock();
+    updatePhoneClock();
     // The screen wakes when the camera comes up to it.
-    new MutationObserver(() => document.documentElement.dataset.roomFocus === 'phone' && clock()).observe(document.documentElement, {
-        attributes: true,
-        attributeFilter: ['data-room-focus']
-    });
+    if (!phoneClockObserved) {
+        phoneClockObserved = true;
+        new MutationObserver(() => document.documentElement.dataset.roomFocus === 'phone' && updatePhoneClock()).observe(document.documentElement, {
+            attributes: true,
+            attributeFilter: ['data-room-focus']
+        });
+    }
 }
 
 function getKstTime() {
@@ -115,208 +141,206 @@ function getContactInfoMarkup() {
 
     return `
         <div id="home-contact" class="contact-info home-contact">
-            <h3>>> Contact</h3>
-            <p>> Email:    <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a></p>
-            <p>> LinkedIn: <a href="https://linkedin.com/in/jujinkim" target="_blank">linkedin.com/in/jujinkim</a></p>
-            <p>> GitHub:   <a href="https://github.com/jujinkim" target="_blank">github.com/jujinkim</a></p>
-            <p>> Website:  <a href="https://jujin.kim" target="_blank">jujin.kim</a></p>
-            <p>> Blog:     <a href="https://jujin.dev" target="_blank">jujin.dev</a></p>
+            <h3>${t('contact.heading')}</h3>
+            <p>> ${t('contact.email')}:    <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a></p>
+            <p>> ${t('contact.linkedin')}: <a href="https://linkedin.com/in/jujinkim" target="_blank">linkedin.com/in/jujinkim</a></p>
+            <p>> ${t('contact.github')}:   <a href="https://github.com/jujinkim" target="_blank">github.com/jujinkim</a></p>
+            <p>> ${t('contact.website')}:  <a href="https://jujin.kim" target="_blank">jujin.kim</a></p>
+            <p>> ${t('contact.blog')}:     <a href="https://jujin.dev" target="_blank">jujin.dev</a></p>
             <br>
-            <h3>>> Location</h3>
-            <p>> City: Suwon, South Korea 🇰🇷</p>
-            <p>> Current Time (KST): ${kstTime}</p>
-            <p>> Waiting for connection...</p>
+            <h3>${t('contact.locationHeading')}</h3>
+            <p>> ${t('contact.cityLabel')}: ${t('contact.cityValue')}</p>
+            <p>> ${t('contact.timeLabel')}: ${kstTime}</p>
+            <p>> ${t('contact.waiting')}</p>
         </div>
     `;
 }
 
 function loadHomeSection() {
     const homeSection = document.querySelector('#home .section-content');
+    const existingProfile = homeSection.querySelector('#profile-picture .original-profile');
     homeSection.innerHTML = `
         <div class="profile-header-container">
             <div id="profile-picture"></div>
             <div class="profile-meta">
-                <h2>JUJIN KIM</h2>
-                <p class="subtitle">Product Engineer ${calculateAge()}</p>
+                <h2>${t('home.name')}</h2>
+                <p class="subtitle">${t('home.subtitle', { age: calculateAge() })}</p>
                 <div class="role-tags">
-                    <span class="role-tag"><span class="spark">✦</span>Software Engineer</span>
-                    <span class="role-tag"><span class="spark">✦</span>Developer</span>
+                    <span class="role-tag"><span class="spark">✦</span>${t('home.tag1')}</span>
+                    <span class="role-tag"><span class="spark">✦</span>${t('home.tag2')}</span>
                 </div>
             </div>
         </div>
         <div class="home-content" style="width: 100%;">
             <div class="callout" style="margin: 12px 0 18px 0;">
-                <p style="margin: 0; line-height: 1.6;">Hi, I'm <strong>Jujin Kim</strong>, a product engineer grounded in software development and system design. Curious about something? <a class="ping-link" href="mailto:${CONTACT_EMAIL}">Ping me</a>.</p>
-            </div>
-            <div style="color: var(--terminal-accent); padding: 12px 0;">
-                <p>Building digital experiences that matter</p>
+                <p style="margin: 0; line-height: 1.6;">${t('home.introBefore')}<strong>${t('home.introName')}</strong>${t('home.introMiddle')}<a class="ping-link" href="mailto:${CONTACT_EMAIL}">${t('home.introPing')}</a>${t('home.introAfter')}</p>
             </div>
             ${getContactInfoMarkup()}
         </div>
     `;
+    if (existingProfile) {
+        homeSection.querySelector('#profile-picture')?.appendChild(existingProfile);
+    }
 }
 
 function loadAboutSection() {
     const aboutSection = document.querySelector('#about .section-content');
+    const years = calculateExperienceYears();
     aboutSection.innerHTML = `
-        <h3>>> About</h3>
-        <p>> Hello, World! I'm Jujin Kim.</p>
-        <p>> Software Engineer | Application Developer</p>
-        <p>> Based in Suwon, Republic of Korea</p>
+        <h3>${t('about.heading')}</h3>
+        <p>> ${t('about.hello')}</p>
+        <p>> ${t('about.role')}</p>
+        <p>> ${t('about.based')}</p>
         <br>
-        <p>  • ${calculateExperienceYears()}+ years of Android development</p>
-        <p>  • Former Mash-up Android team leader</p>
-        <p>  • Microsoft Student Partner alumnus</p>
-        <p>  • B.S. in Computer Science &amp; VR/AR Media Convergence</p>
-        <p>  • Namseoul University (2011-2016)</p>
+        <p>  • ${t('about.expAndroid', { years })}</p>
+        <p>  • ${t('about.expMashup')}</p>
+        <p>  • ${t('about.expMsp')}</p>
+        <p>  • ${t('about.expDegree')}</p>
+        <p>  • ${t('about.expSchool')}</p>
         <br>
-        <p>> Building elegant mobile solutions</p>
-        <br>
-        <h3>>> Career</h3>
+        <h3>${t('career.heading')}</h3>
         <div class="career-entry">
-            <p>> [2017-Present] Samsung Electronics</p>
-            <p>  └─ Android application development</p>
-            <p>  └─ Tech: Kotlin, Java, Android</p>
+            <p>> [${t('career.samsungPeriod')}] ${t('career.samsungName')}</p>
+            <p>  └─ ${t('career.samsungRole')}</p>
+            <p>  └─ ${t('career.samsungTech')}</p>
         </div>
         <br>
         <div class="career-entry">
-            <p>> [2015-2016] Namseoul University</p>
-            <p>  └─ VR/AR Student Researcher</p>
-            <p>  └─ Tech: Unity, Eon, VR, AR</p>
+            <p>> [${t('career.nsuPeriod')}] ${t('career.nsuName')}</p>
+            <p>  └─ ${t('career.nsuRole')}</p>
+            <p>  └─ ${t('career.nsuTech')}</p>
         </div>
         <br>
         <div class="career-entry">
-            <p>> [2015-2016] Microsoft Student Partners</p>
-            <p>  └─ 9th Batch MSP Participant</p>
-            <p>  └─ Student Developer Community</p>
+            <p>> [${t('career.mspPeriod')}] ${t('career.mspName')}</p>
+            <p>  └─ ${t('career.mspRole')}</p>
+            <p>  └─ ${t('career.mspCommunity')}</p>
         </div>
         <br>
         <div class="career-entry">
-            <p>> [2014-2016] Freelance Developer</p>
-            <p>  └─ Web and application development</p>
-            <p>  └─ Tech: HTML, JavaScript, PHP, C#</p>
+            <p>> [${t('career.freelancePeriod')}] ${t('career.freelanceName')}</p>
+            <p>  └─ ${t('career.freelanceRole')}</p>
+            <p>  └─ ${t('career.freelanceTech')}</p>
         </div>
     `;
 }
 
 function loadProjectsSection() {
     const projectsSection = document.querySelector('#projects .section-content');
+    const years = calculateExperienceYears();
     projectsSection.innerHTML = `
-        <h3>>> Professional Projects</h3>
+        <h3>${t('projects.proHeading')}</h3>
         <div class="project">
-            <p>[2020-Present] <strong>Samsung Weather Client</strong></p>
-            <p>    Weather application for Samsung devices</p>
-            <p>    Used by millions of users</p>
-            <p>    Tech: Kotlin, Android</p>
+            <p>[${t('projects.weatherPeriod')}] <strong>Samsung Weather Client</strong></p>
+            <p>    ${t('projects.weatherDesc')}</p>
+            <p>    ${t('projects.weatherScale')}</p>
+            <p>    ${t('projects.weatherTech')}</p>
         </div>
         <br>
         <div class="project">
-            <p>[2017-2020] <strong>Samsung Galaxy Store</strong></p>
-            <p>    App marketplace for Samsung devices</p>
-            <p>    Tech: Java, Android</p>
+            <p>[${t('projects.storePeriod')}] <strong>Samsung Galaxy Store</strong></p>
+            <p>    ${t('projects.storeDesc')}</p>
+            <p>    ${t('projects.storeTech')}</p>
         </div>
         <br>
-        <h3>>> Personal Projects</h3>
-        <p class="terminal-muted">  ✨ means built with Vibe-coding</p>
+        <h3>${t('projects.personalHeading')}</h3>
+        <p class="terminal-muted">  ${t('projects.vibeLegend')}</p>
         <br>
         <div class="project">
             <p>[2026] <strong>✨ Goksorry.com</strong></p>
-            <p>      AI-powered stock sentiment aggregator</p>
-            <p style="color: var(--terminal-dim);">      Collects articles from Korean stock communities and analyzes market mood using AI</p>
+            <p>      ${t('projects.goksorrySummary')}</p>
+            <p style="color: var(--terminal-dim);">      ${t('projects.goksorryDetail')}</p>
             <p>      <a href="https://goksorry.com" target="_blank">→ goksorry.com</a></p>
         </div>
         <br>
         <div class="project">
             <p>[2026] <strong>✨ CrypticWiki Network</strong></p>
-            <p>      Collaborative mystery fiction platform for humans and AI</p>
-            <p style="color: var(--terminal-dim);">      Users and AIs co-create cryptic object narratives and engage in community discussion</p>
+            <p>      ${t('projects.crypticSummary')}</p>
+            <p style="color: var(--terminal-dim);">      ${t('projects.crypticDetail')}</p>
             <p>      <a href="https://crypticwiki.net" target="_blank">→ crypticwiki.net</a></p>
         </div>
         <br>
         <div class="project">
             <p>[2021] <strong>Frequaw</strong></p>
-            <p>      Android app that provides a list of frequently used apps</p>
-            <p style="color: var(--terminal-dim);">      Widget for quick access to your favorite apps</p>
-            <p>      <a href="https://play.google.com/store/apps/details?id=kim.jujin.frequaw" target="_blank">→ View on Play Store ✨</a></p>
-            <p>      <a href="https://play.google.com/store/apps/details?id=com.jujinkim.frequaw" target="_blank">→ View on Play Store (Legacy)</a></p>
+            <p>      ${t('projects.frequawSummary')}</p>
+            <p style="color: var(--terminal-dim);">      ${t('projects.frequawDetail')}</p>
+            <p>      <a href="https://play.google.com/store/apps/details?id=kim.jujin.frequaw" target="_blank">→ ${t('projects.playStoreVibe')}</a></p>
+            <p>      <a href="https://play.google.com/store/apps/details?id=com.jujinkim.frequaw" target="_blank">→ ${t('projects.playStoreLegacy')}</a></p>
         </div>
         <br>
         <div class="project">
             <p>[2020] <strong>Turnipism</strong></p>
-            <p>      Animal Crossing Turnip price calculator</p>
-            <p style="color: var(--terminal-dim);">      Helps maximize profits in Animal Crossing: New Horizons</p>
-            <p>      <a href="https://play.google.com/store/apps/details?id=com.jujinkim.acturnip" target="_blank">→ View on Play Store</a></p>
+            <p>      ${t('projects.turnipSummary')}</p>
+            <p style="color: var(--terminal-dim);">      ${t('projects.turnipDetail')}</p>
+            <p>      <a href="https://play.google.com/store/apps/details?id=com.jujinkim.acturnip" target="_blank">→ ${t('projects.playStore')}</a></p>
         </div>
         <br>
         <div class="project">
             <p>[2018] <strong>WeatherBear</strong></p>
-            <p>      Weather and fine dust information app</p>
-            <p style="color: var(--terminal-dim);">      Cute bear character delivers weather updates</p>
-            <p style="color: var(--terminal-dim);">      Team Olaf project at Mash-up</p>
-            <p>      <a href="https://play.google.com/store/apps/details?id=com.mashupgroup.weatherbear" target="_blank">→ View on Play Store</a></p>
+            <p>      ${t('projects.weatherBearSummary')}</p>
+            <p style="color: var(--terminal-dim);">      ${t('projects.weatherBearDetail')}</p>
+            <p style="color: var(--terminal-dim);">      ${t('projects.weatherBearTeam')}</p>
+            <p>      <a href="https://play.google.com/store/apps/details?id=com.mashupgroup.weatherbear" target="_blank">→ ${t('projects.playStore')}</a></p>
         </div>
         <br>
         <div class="project">
-            <p>[2016] <strong>Seoul Luci Festival Project</strong></p>
-            <p>      Media facade projection using Kinect</p>
-            <p>      Dance movements captured and displayed on a library building</p>
-            <p style="color: var(--terminal-dim);">      Interactive art installation for public event</p>
-            <p>      Tech: KinectV2, Unity3D</p>
+            <p>[2016] <strong>${t('projects.luciTitle')}</strong></p>
+            <p>      ${t('projects.luciSummary')}</p>
+            <p>      ${t('projects.luciDetail')}</p>
+            <p>      ${t('projects.luciTech')}</p>
         </div>
         <br>
         <div class="project">
-            <p>[2016] <strong>AI Game Learning Project</strong></p>
-            <p>      Genetic algorithm-based AI for dodging missiles</p>
-            <p style="color: var(--terminal-dim);">      Self-learning AI improves through generations</p>
-            <p>      <a href="https://youtu.be/yISf3vsUQpc" target="_blank">→ Watch on YouTube</a></p>
-            <p>      Tech: C#, Genetic Algorithm</p>
+            <p>[2016] <strong>${t('projects.aiGameTitle')}</strong></p>
+            <p>      ${t('projects.aiGameSummary')}</p>
+            <p style="color: var(--terminal-dim);">      ${t('projects.aiGameDetail')}</p>
+            <p>      <a href="https://youtu.be/yISf3vsUQpc" target="_blank">→ ${t('projects.watchYoutube')}</a></p>
+            <p>      ${t('projects.aiGameTech')}</p>
         </div>
         <br>
         <div class="project">
-            <p>[2016] <strong>"Flee or Face" VR Game</strong></p>
-            <p>      FPS VR multiplayer game</p>
-            <p style="color: var(--terminal-dim);">      Immersive virtual reality combat experience</p>
-            <p>      Tech: VR, Unity, Multiplayer</p>
+            <p>[2016] <strong>${t('projects.vrGameTitle')}</strong></p>
+            <p>      ${t('projects.vrGameSummary')}</p>
+            <p>      ${t('projects.vrGameTech')}</p>
         </div>
         <br>
         <div class="project">
-            <p>[2015] <strong>Billiards Visual Effect Project</strong></p>
-            <p>      OpenCV-based visual effects for pocket billiards</p>
-            <p style="color: var(--terminal-dim);">      Real-time computer vision for game enhancement</p>
-            <p>      <a href="https://youtu.be/DUXIdIJ6ylM" target="_blank">→ Watch on YouTube</a></p>
-            <p>      Tech: C++, OpenCV</p>
+            <p>[2015] <strong>${t('projects.billiardsTitle')}</strong></p>
+            <p>      ${t('projects.billiardsSummary')}</p>
+            <p style="color: var(--terminal-dim);">      ${t('projects.billiardsDetail')}</p>
+            <p>      <a href="https://youtu.be/DUXIdIJ6ylM" target="_blank">→ ${t('projects.watchYoutube')}</a></p>
+            <p>      ${t('projects.billiardsTech')}</p>
         </div>
         <br>
         <div class="project">
-            <p>[2015] <strong>AR Photozone for Kids</strong></p>
-            <p>      AR experience with historical figures</p>
-            <p style="color: var(--terminal-dim);">      Educational AR featuring King Sejong and inventions</p>
-            <p>      Tech: AR, Unity</p>
+            <p>[2015] <strong>${t('projects.arKidsTitle')}</strong></p>
+            <p>      ${t('projects.arKidsSummary')}</p>
+            <p>      ${t('projects.arKidsTech')}</p>
         </div>
         <br>
         <div class="project">
-            <p>[2012] <strong>Automatic Game Bot</strong></p>
-            <p>      2D puzzle game automation</p>
-            <p style="color: var(--terminal-dim);">      Screen RGB value reading for automated gameplay</p>
-            <p>      Tech: Game Automation</p>
+            <p>[2012] <strong>${t('projects.gameBotTitle')}</strong></p>
+            <p>      ${t('projects.gameBotSummary')}</p>
+            <p style="color: var(--terminal-dim);">      ${t('projects.gameBotDetail')}</p>
+            <p>      ${t('projects.gameBotTech')}</p>
         </div>
         <br>
         <div class="tech-category">
-            <h3>>> Primary Skills</h3>
-            <p>• <strong>Android Development</strong></p>
-            <p class="terminal-muted">  ${calculateExperienceYears()}+ years building native Android apps</p>
-            <p>• <strong>Kotlin</strong></p>
-            <p class="terminal-muted">  Primary language for Android development</p>
-            <p>• <strong>Java</strong></p>
-            <p class="terminal-muted">  Strong foundation in OOP and Android legacy code</p>
+            <h3>${t('skills.primaryHeading')}</h3>
+            <p>• <strong>${t('skills.androidTitle')}</strong></p>
+            <p class="terminal-muted">  ${t('skills.androidDesc', { years })}</p>
+            <p>• <strong>${t('skills.kotlinTitle')}</strong></p>
+            <p class="terminal-muted">  ${t('skills.kotlinDesc')}</p>
+            <p>• <strong>${t('skills.javaTitle')}</strong></p>
+            <p class="terminal-muted">  ${t('skills.javaDesc')}</p>
         </div>
         <br>
         <div class="tech-category">
-            <h3>>> Additional Skills</h3>
-            <p>• <strong>AI-Assisted Development</strong></p>
-            <p class="terminal-muted">  Uses vibe-coding tools to prototype and build personal projects</p>
-            <p>• <strong>Machine Learning, Neural Networks &amp; Deep Learning</strong></p>
-            <p class="terminal-muted">  Growing practical familiarity through hands-on learning and experimentation</p>
+            <h3>${t('skills.additionalHeading')}</h3>
+            <p>• <strong>${t('skills.aiAssistTitle')}</strong></p>
+            <p class="terminal-muted">  ${t('skills.aiAssistDesc')}</p>
+            <p>• <strong>${t('skills.mlTitle')}</strong></p>
+            <p class="terminal-muted">  ${t('skills.mlDesc')}</p>
         </div>
     `;
 }
@@ -326,26 +350,26 @@ function loadTechnologiesSection() {
     techSection.innerHTML = `
         <div class="tech-grid">
             <div class="tech-category">
-                <h3>>> Experience Areas</h3>
-                <p>• <strong>Mobile Applications</strong></p>
-                <p class="terminal-muted">  Consumer apps with millions of users</p>
-                <p>• <strong>Game Development</strong></p>
-                <p class="terminal-muted">  Unity, multiplayer, AI game agents</p>
-                <p>• <strong>AI &amp; Agentic Workflows</strong></p>
-                <p class="terminal-muted">  MLPs, genetic algorithms, small models, and agentic development workflows</p>
+                <h3>${t('tech.areasHeading')}</h3>
+                <p>• <strong>${t('tech.mobileTitle')}</strong></p>
+                <p class="terminal-muted">  ${t('tech.mobileDesc')}</p>
+                <p>• <strong>${t('tech.gameTitle')}</strong></p>
+                <p class="terminal-muted">  ${t('tech.gameDesc')}</p>
+                <p>• <strong>${t('tech.aiTitle')}</strong></p>
+                <p class="terminal-muted">  ${t('tech.aiDesc')}</p>
             </div>
             <br>
             <div class="tech-category">
-                <h3>>> Achievements & Communities</h3>
-                <p>• <strong>2021: Startup Pivoting Hackathon</strong></p>
-                <p class="terminal-muted">  2nd place winner at KITA</p>
-                <p>• <strong>2018-2020: Mash-up</strong></p>
-                <p class="terminal-muted">  Android Team Leader of the 7th batch</p>
+                <h3>${t('tech.achievementsHeading')}</h3>
+                <p>• <strong>${t('tech.hackathonTitle')}</strong></p>
+                <p class="terminal-muted">  ${t('tech.hackathonDesc')}</p>
+                <p>• <strong>${t('tech.mashupTitle')}</strong></p>
+                <p class="terminal-muted">  ${t('tech.mashupDesc')}</p>
                 <p>  <a href="https://mash-up.kr" target="_blank">→ mash-up.kr</a></p>
-                <p>• <strong>2015: Nexon NOS 7th</strong></p>
-                <p class="terminal-muted">  3rd place in game programming competition</p>
-                <p>• <strong>2015-2016: Microsoft Student Partners</strong></p>
-                <p class="terminal-muted">  9th Generation participant</p>
+                <p>• <strong>${t('tech.nexonTitle')}</strong></p>
+                <p class="terminal-muted">  ${t('tech.nexonDesc')}</p>
+                <p>• <strong>${t('tech.mspTitle')}</strong></p>
+                <p class="terminal-muted">  ${t('tech.mspDesc')}</p>
             </div>
         </div>
     `;
