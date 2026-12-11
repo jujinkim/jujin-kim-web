@@ -1,5 +1,5 @@
-import { CONTACT_EMAIL, BOOK_LINKS, PHONE_APPS } from '../constants.js?v=20261211.1';
-import { t } from './i18n.js?v=20261211.1';
+import { CONTACT_EMAIL, BOOK_LINKS, PHONE_APPS } from '../constants.js?v=20261212.1';
+import { t } from './i18n.js?v=20261212.1';
 
 let contentInitialized = false;
 let phoneClockObserved = false;
@@ -249,7 +249,7 @@ function loadProjectsSection() {
         <div class="project">
             <p>[2026] <strong>✨ DaGaLi</strong></p>
             <p>      ${t('projects.dagaliSummary')}</p>
-            <p style="color: var(--terminal-dim);">      ${t('projects.dagaliDetail')}</p>
+            <p class="terminal-muted">      ${t('projects.dagaliDetail')}</p>
             <p>      <a href="https://ddal.ggak.life" target="_blank">→ ddal.ggak.life</a></p>
             <p>      <a href="https://play.google.com/store/apps/details?id=kim.jujin.dglc" target="_blank">→ ${t('projects.playStore')}</a></p>
         </div>
@@ -257,28 +257,28 @@ function loadProjectsSection() {
         <div class="project">
             <p>[2026] <strong>✨ Tempad</strong></p>
             <p>      ${t('projects.tempadSummary')}</p>
-            <p style="color: var(--terminal-dim);">      ${t('projects.tempadDetail')}</p>
+            <p class="terminal-muted">      ${t('projects.tempadDetail')}</p>
             <p>      <a href="https://play.google.com/store/apps/details?id=kim.jujin.tempad" target="_blank">→ ${t('projects.playStore')}</a></p>
         </div>
         <br>
         <div class="project">
             <p>[2026] <strong>✨ Goksorry.com</strong></p>
             <p>      ${t('projects.goksorrySummary')}</p>
-            <p style="color: var(--terminal-dim);">      ${t('projects.goksorryDetail')}</p>
+            <p class="terminal-muted">      ${t('projects.goksorryDetail')}</p>
             <p>      <a href="https://goksorry.com" target="_blank">→ goksorry.com</a></p>
         </div>
         <br>
         <div class="project">
             <p>[2026] <strong>✨ CrypticWiki Network</strong></p>
             <p>      ${t('projects.crypticSummary')}</p>
-            <p style="color: var(--terminal-dim);">      ${t('projects.crypticDetail')}</p>
+            <p class="terminal-muted">      ${t('projects.crypticDetail')}</p>
             <p>      <a href="https://crypticwiki.net" target="_blank">→ crypticwiki.net</a></p>
         </div>
         <br>
         <div class="project">
             <p>[2021] <strong>Frequaw</strong></p>
             <p>      ${t('projects.frequawSummary')}</p>
-            <p style="color: var(--terminal-dim);">      ${t('projects.frequawDetail')}</p>
+            <p class="terminal-muted">      ${t('projects.frequawDetail')}</p>
             <p>      <a href="https://play.google.com/store/apps/details?id=kim.jujin.frequaw" target="_blank">→ ${t('projects.playStoreVibe')}</a></p>
             <p>      <a href="https://play.google.com/store/apps/details?id=com.jujinkim.frequaw" target="_blank">→ ${t('projects.playStoreLegacy')}</a></p>
         </div>
@@ -286,15 +286,15 @@ function loadProjectsSection() {
         <div class="project">
             <p>[2020] <strong>Turnipism</strong></p>
             <p>      ${t('projects.turnipSummary')}</p>
-            <p style="color: var(--terminal-dim);">      ${t('projects.turnipDetail')}</p>
+            <p class="terminal-muted">      ${t('projects.turnipDetail')}</p>
             <p>      <a href="https://play.google.com/store/apps/details?id=com.jujinkim.acturnip" target="_blank">→ ${t('projects.playStore')}</a></p>
         </div>
         <br>
         <div class="project">
             <p>[2018] <strong>WeatherBear</strong></p>
             <p>      ${t('projects.weatherBearSummary')}</p>
-            <p style="color: var(--terminal-dim);">      ${t('projects.weatherBearDetail')}</p>
-            <p style="color: var(--terminal-dim);">      ${t('projects.weatherBearTeam')}</p>
+            <p class="terminal-muted">      ${t('projects.weatherBearDetail')}</p>
+            <p class="terminal-muted">      ${t('projects.weatherBearTeam')}</p>
             <p>      <a href="https://play.google.com/store/apps/details?id=com.mashupgroup.weatherbear" target="_blank">→ ${t('projects.playStore')}</a></p>
         </div>
         <br>
@@ -308,7 +308,7 @@ function loadProjectsSection() {
         <div class="project">
             <p>[2016] <strong>${t('projects.aiGameTitle')}</strong></p>
             <p>      ${t('projects.aiGameSummary')}</p>
-            <p style="color: var(--terminal-dim);">      ${t('projects.aiGameDetail')}</p>
+            <p class="terminal-muted">      ${t('projects.aiGameDetail')}</p>
             <p>      <a href="https://youtu.be/yISf3vsUQpc" target="_blank">→ ${t('projects.watchYoutube')}</a></p>
             <p>      ${t('projects.aiGameTech')}</p>
         </div>
@@ -322,7 +322,7 @@ function loadProjectsSection() {
         <div class="project">
             <p>[2015] <strong>${t('projects.billiardsTitle')}</strong></p>
             <p>      ${t('projects.billiardsSummary')}</p>
-            <p style="color: var(--terminal-dim);">      ${t('projects.billiardsDetail')}</p>
+            <p class="terminal-muted">      ${t('projects.billiardsDetail')}</p>
             <p>      <a href="https://youtu.be/DUXIdIJ6ylM" target="_blank">→ ${t('projects.watchYoutube')}</a></p>
             <p>      ${t('projects.billiardsTech')}</p>
         </div>
@@ -336,7 +336,7 @@ function loadProjectsSection() {
         <div class="project">
             <p>[2012] <strong>${t('projects.gameBotTitle')}</strong></p>
             <p>      ${t('projects.gameBotSummary')}</p>
-            <p style="color: var(--terminal-dim);">      ${t('projects.gameBotDetail')}</p>
+            <p class="terminal-muted">      ${t('projects.gameBotDetail')}</p>
             <p>      ${t('projects.gameBotTech')}</p>
         </div>
         <br>
