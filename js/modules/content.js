@@ -1,5 +1,5 @@
-import { CONTACT_EMAIL, BOOK_LINKS, PHONE_APPS } from '../constants.js?v=20261212.2';
-import { t } from './i18n.js?v=20261212.2';
+import { CONTACT_EMAIL, BOOK_LINKS, PHONE_APPS } from '../constants.js?v=20261213.1';
+import { t } from './i18n.js?v=20261213.1';
 
 let contentInitialized = false;
 let phoneClockObserved = false;

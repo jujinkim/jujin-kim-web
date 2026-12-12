@@ -377,13 +377,12 @@ html[data-room-focus] #room-hint .hint-focus.hint-mouse {
     left: 0;
     top: 0;
     box-sizing: border-box;
-    padding: 12px;
     transform-origin: 0 0;
     background: #0b1a22;
-    color: #a8ecff;
-    font-size: 14px;
-    line-height: 1.4;
     will-change: transform;
+}
+canvas.focus-lcd {
+    image-rendering: pixelated;
 }
 /* The phone's home screen. */
 #focus-phone {

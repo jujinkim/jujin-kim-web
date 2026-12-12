@@ -10,10 +10,10 @@
 // World units are metres. The origin is the viewport centre on the screen
 // plane, +y is up and +z points at the viewer.
 
-import { BOOK_LINKS } from '../constants.js?v=20261212.2';
-import { currentDaylight, onDaylight } from './daylight.js?v=20261212.2';
+import { BOOK_LINKS } from '../constants.js?v=20261213.1';
+import { currentDaylight, onDaylight } from './daylight.js?v=20261213.1';
 
-const VENDOR = '../vendor/three.min.js?v=20261212.2';
+const VENDOR = '../vendor/three.min.js?v=20261213.1';
 const OFF_KEY = 'room3d-off';
 const SCREEN_HEIGHT = 0.33;
 const CAMERA_DISTANCE = 1.15; // in viewport heights
@@ -1208,6 +1208,20 @@ function updateRoomBlur() {
     }
 }
 
+// Load only on the first close-up. The room owns the clock and both LCDs.
+function loadGame() {
+    const room = S;
+    if (room.gameLoading) return;
+    room.gameLoading = import('./console-game.js?v=20261213.1').then(({ createGame }) => {
+        if (S !== room) return;
+        room.game = createGame(room.panels.top, room.panels.bottom);
+        invalidate();
+    }).catch((error) => {
+        room.gameLoading = null;
+        console.warn('Handheld unavailable:', error.message);
+    });
+}
+
 // ---------- frame loop ----------
 
 function invalidate() {
@@ -1336,6 +1350,9 @@ function tick(now) {
     S.materials.screen.color.copy(S.screenColor).multiplyScalar(0.06 + 0.94 * power);
 
     const k = placeCamera();
+    if (S.game && S.lcdShown.top && S.focusTarget && visible) {
+        S.game.draw(S.ambient ? dt : 0);
+    }
     if (terminalAnimating) presentTerminal();
     if (S.px !== S.pxDrawn || S.py !== S.pyDrawn || k !== S.kDrawn) S.dirty = true;
     const ambientFrame = S.ambient && (S.frame = (S.frame + 1) % 2) === 0;
@@ -1731,6 +1748,7 @@ export const room3d = {
     focus(id) {
         if (!S?.lookTarget || (id && !S.poses.focus[id])) return false;
         if (id) {
+            if (id === 'console') loadGame();
             S.focusId = id;
             S.focusTarget = 1;
             root.dataset.roomFocus = id;

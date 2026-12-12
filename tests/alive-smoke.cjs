@@ -42,6 +42,18 @@ async function command(page, text) {
 }
 const lastOutput = (page) => page.evaluate(() => document.querySelector('.terminal-output').lastElementChild?.textContent ?? '');
 
+function handheldPixels() {
+    return ['top', 'bottom'].map(name => {
+        const lcd = document.getElementById('focus-console-' + name);
+        const pixels = lcd.getContext('2d').getImageData(0, 0, lcd.width, lcd.height);
+        for (let i = 3; i < pixels.data.length; i += 4) {
+            if (pixels.data[i] !== 255) throw new Error('Transparent pixel on ' + name + ' LCD');
+        }
+        const colors = new Uint32Array(pixels.data.buffer);
+        return new Set(colors).size > 16 ? colors.reduce((hash, color) => Math.imul(hash ^ color, 31), 1) : null;
+    });
+}
+
 (async () => {
     const browser = await chromium.launch({ executablePath: process.env.ALIVE_EXECUTABLE || undefined, args });
 
@@ -258,7 +270,9 @@ const lastOutput = (page) => page.evaluate(() => document.querySelector('.termin
         await page.keyboard.press('Escape');
         await settled();
 
-        // Handheld: a panel on each screen.
+        // The handheld game loads only on demand and animates both LCDs.
+        const gameLoads = () => page.evaluate(() => performance.getEntriesByType('resource').filter(entry => entry.name.includes('/console-game.js')).length);
+        assert.equal(await gameLoads(), 0);
         const handheld = await spot(page, 'console');
         await page.mouse.click(handheld.x, handheld.y);
         assert.equal((await data()).roomFocus, 'console');
@@ -266,12 +280,19 @@ const lastOutput = (page) => page.evaluate(() => document.querySelector('.termin
         for (const id of ['focus-console-top', 'focus-console-bottom']) {
             const panel = await page.evaluate((id) => {
                 const el = document.getElementById(id), style = getComputedStyle(el), box = el.getBoundingClientRect();
-                return { text: el.textContent, display: style.display, transform: style.transform, inside: box.left >= 0 && box.right <= innerWidth && box.top >= 0 && box.bottom <= innerHeight };
+                return { width: el.width, height: el.height, label: el.getAttribute('aria-label'), display: style.display, transform: style.transform, inside: box.left >= 0 && box.right <= innerWidth && box.top >= 0 && box.bottom <= innerHeight };
             }, id);
-            assert.equal(panel.text, 'TODO: implement');
+            assert.equal(panel.width, 124);
+            assert.equal(panel.height, id.endsWith('top') ? 96 : 92);
+            assert.ok(panel.label);
             assert.equal(panel.display, 'block');
             assert.ok(panel.transform.startsWith('matrix3d') && panel.inside, id);
         }
+        const first = await page.evaluate(handheldPixels);
+        assert.ok(first.every(value => value !== null));
+        await settled(350);
+        const second = await page.evaluate(handheldPixels);
+        assert.ok(second.every((value, i) => value !== first[i]), 'field and map both animate');
         const handheldClose = await spot(page, 'console');
         await page.mouse.move(handheldClose.x, handheldClose.y);
         await page.waitForFunction(() => !('roomOut' in document.documentElement.dataset), null, { timeout: 5000 });
@@ -284,6 +305,15 @@ const lastOutput = (page) => page.evaluate(() => document.querySelector('.termin
         await settled();
         assert.ok(!('roomFocus' in (await data())) && !('roomOut' in (await data())) && 'roomLook' in (await data()));
         assert.equal(await page.evaluate(() => getComputedStyle(document.getElementById('focus-console-top')).display), 'none');
+        const paused = await page.evaluate(handheldPixels);
+        await settled(250);
+        assert.deepEqual(await page.evaluate(handheldPixels), paused, 'hidden LCDs stay idle');
+        await page.mouse.click(handheld.x, handheld.y);
+        await settled();
+        assert.ok((await page.evaluate(handheldPixels)).every((value, i) => value !== paused[i]), 'animation resumes');
+        assert.equal(await gameLoads(), 1);
+        await page.keyboard.press('Escape');
+        await settled();
 
         // Phone: the home screen is laid on it and its apps are links.
         const phone = await spot(page, 'phone');
@@ -497,6 +527,13 @@ const lastOutput = (page) => page.evaluate(() => document.querySelector('.termin
             const target = await spot(page, id);
             await page.touchscreen.tap(target.x, target.y);
             assert.equal(await page.evaluate(() => window.roomDebug.focused), id);
+            if (id === 'console') {
+                await page.waitForFunction(() => document.getElementById('focus-console-top').getContext('2d').getImageData(0, 0, 1, 1).data[3] === 255);
+                const still = await page.evaluate(handheldPixels);
+                assert.ok(still.every(value => value !== null));
+                await page.waitForTimeout(300);
+                assert.deepEqual(await page.evaluate(handheldPixels), still, 'reduced motion shows a still scene');
+            }
             await page.tap('#focus-back');
             await frame();
         }

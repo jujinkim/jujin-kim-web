@@ -1,4 +1,4 @@
-import { TUNING as T } from './config.js?v=20261212.2';
+import { TUNING as T } from './config.js?v=20261213.1';
 
 const INTERACTIVE = 'a, button, input, textarea, select, summary, [role="button"], [contenteditable]';
 const PRESS_TRAVEL = 10;
